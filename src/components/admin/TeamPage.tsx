@@ -5,8 +5,9 @@ import { FileText as IconDoc, Plus as IconPlus } from "lucide-react";
 
 import { DocumentInput, PhotoInput } from "@/components/admin/PhotoInput";
 import { Avatar, Badge, Button, DeleteButton, DocInput, EmptyState, Field, List, NumberInput, PageHeader, PhoneInput, PickMark, Row, SearchBox, Section, Sheet, Skeleton, Stars, Switch, TextArea, useForm } from "@/components/admin/ui";
-import { starsText } from "@/lib/admin/labels";
+import { formatDate, starsText } from "@/lib/admin/labels";
 import { newId, repo, useTable } from "@/lib/admin/store";
+import { clientScoreText, clientScores, scoreNumber } from "@/lib/admin/survey";
 import type { AgentRecord } from "@/lib/admin/types";
 
 const TEXT = {
@@ -69,6 +70,8 @@ export function TeamPage({ kind }: { kind: AgentRecord["kind"] }) {
   const { rows: all, loading } = useTable("agents");
   const rows = all.filter((a) => a.kind === kind);
   const { rows: jobs } = useTable("jobs");
+  const { rows: surveys } = useTable("surveys");
+  const scores = clientScores(surveys);
   const [editing, setEditing] = useState<AgentRecord | null>(null);
   // Modo "Exportar PDF": ids escolhidos (null = fora do modo)
   const [picking, setPicking] = useState<string[] | null>(null);
@@ -127,7 +130,7 @@ export function TeamPage({ kind }: { kind: AgentRecord["kind"] }) {
                     onClick={() => (picking ? setPicking(picking.includes(a.id) ? picking.filter((x) => x !== a.id) : [...picking, a.id]) : setEditing(a))}
                     leading={<Avatar name={a.name} photo={a.photoUrl} />}
                     title={a.favorite ? `♥ ${a.name}` : a.name}
-                    subtitle={[starsText(a.rating), a.rolePt, a.languages.join(", ")].filter(Boolean).join(" · ")}
+                    subtitle={[starsText(a.rating), clientScoreText(scores.get(a.id)), a.rolePt, a.languages.join(", ")].filter(Boolean).join(" · ")}
                     trailing={
                       picking ? (
                         <PickMark on={picking.includes(a.id)} />
@@ -170,6 +173,8 @@ function AgentSheet({ agent, isNew, onClose }: { agent: AgentRecord; isNew: bool
   const { value: a, set, dirty } = useForm(agent);
   const t = TEXT[agent.kind];
   const [error, setError] = useState("");
+  const { rows: surveys } = useTable("surveys");
+  const score = clientScores(surveys).get(agent.id);
 
   const persist = async () => {
     if (!a.name.trim()) {
@@ -294,6 +299,33 @@ function AgentSheet({ agent, isNew, onClose }: { agent: AgentRecord; isNew: bool
           <Switch checked={a.blacklisted} onChange={(v) => set("blacklisted", v)} label="Lista negra" hint="Não aparece mais para escalar em serviços nem propostas" />
         </div>
       </Section>
+
+      {/* Notas das pesquisas de satisfação respondidas pelos clientes (separadas da avaliação interna) */}
+      {!isNew && (
+        <Section title="Avaliação dos clientes">
+          {score ? (
+            <div className="space-y-3 px-1">
+              <p className="text-[0.9375rem]">
+                <span className="num font-semibold">{scoreNumber(score.average)}★</span>
+                <span className="text-muted">
+                  {" "}
+                  · {score.count} avaliaç{score.count > 1 ? "ões" : "ão"}
+                </span>
+              </p>
+              {score.comments.slice(0, 5).map((c, i) => (
+                <div key={i} className="border-t border-line pt-3">
+                  <p className="text-[0.875rem] text-muted">
+                    {starsText(c.rating)} · {formatDate(c.date)}
+                  </p>
+                  <p className="text-[0.9375rem]">{c.text}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="px-1 text-[0.875rem] text-muted">Ainda sem avaliação. Gere o link da pesquisa no serviço depois que ele terminar.</p>
+          )}
+        </Section>
+      )}
 
       <Section title="Dados internos (não aparecem no site)">
         <div className="space-y-4">

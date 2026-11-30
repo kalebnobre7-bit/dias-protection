@@ -30,6 +30,7 @@ import {
 } from "@/components/admin/ui";
 import { FreelanceForm } from "@/components/admin/FreelanceForm";
 import { ShareLinks } from "@/components/admin/ShareLinks";
+import { SurveyLinks } from "@/components/admin/SurveyLinks";
 import { JobShifts } from "@/components/admin/JobShifts";
 import { DateTile, MoneyInput, statusTone } from "@/components/admin/job-bits";
 import { jobServiceNames, serviceTypeOptions } from "@/lib/admin/catalog";
@@ -499,6 +500,9 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
           defaultExpiry={defaultDueDate(j, 1)}
         />
       )}
+
+      {/* Padrão: 30 dias depois do fim do serviço */}
+      {!props.isNew && <SurveyLinks jobId={j.id} defaultExpiry={defaultDueDate(j, 30)} agents={agents} />}
 
       <JobShifts
         job={j}

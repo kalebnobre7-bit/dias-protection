@@ -281,6 +281,24 @@ export type ShareLink = {
   createdAt: string;
 };
 
+// Pesquisa de satisfação do serviço: o id é o código do link; a resposta fica na mesma linha (uma por link)
+export type SurveyRating = { agentId: string; rating: number; comment: string };
+export type Survey = {
+  id: string;
+  jobId: string;
+  expiresAt: string; // "YYYY-MM-DD", vale até o fim do dia
+  revoked: boolean;
+  views: number;
+  lastViewAt: string;
+  answeredAt: string; // "" enquanto o cliente não respondeu
+  respondent: string;
+  overall: number | null; // nota geral de 1 a 5
+  recommend: boolean | null;
+  comment: string;
+  ratings: SurveyRating[]; // nota de cada profissional da equipe
+  createdAt: string;
+};
+
 export type Tables = {
   agents: AgentRecord;
   vehicles: Vehicle;
@@ -294,6 +312,7 @@ export type Tables = {
   settings: Settings;
   siteRequests: SiteRequest;
   shareLinks: ShareLink;
+  surveys: Survey;
 };
 
 export type TableName = keyof Tables;

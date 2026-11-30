@@ -58,6 +58,7 @@ import {
 } from "@/lib/admin/proposals";
 import { useSettings } from "@/lib/admin/settings";
 import { newId, repo, useTable } from "@/lib/admin/store";
+import { clientScoreText, clientScores } from "@/lib/admin/survey";
 import type { Job, JobCost, Pricing, Proposal, ProposalItem, ProposalStatus, SiteRequest } from "@/lib/admin/types";
 import { whatsappUrl } from "@/lib/order";
 import { getBrowserClient } from "@/lib/supabase";
@@ -280,6 +281,8 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
   const { rows: vehicles } = useTable("vehicles");
   const { rows: jobs } = useTable("jobs");
   const { rows: jobCosts } = useTable("jobCosts");
+  const { rows: surveys } = useTable("surveys");
+  const scores = clientScores(surveys);
   // Imposto sugerido pela faixa do Simples no mês do serviço
   const tax = taxSuggestion(p.startDate.slice(0, 7) || currentMonth(), jobs);
   const toggleIn = (key: "agentIds" | "vehicleIds", id: string) =>
@@ -768,7 +771,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                 id: a.id,
                 leading: <Avatar name={a.name} photo={a.photoUrl} />,
                 title: a.name,
-                subtitle: [a.favorite ? "♥" : "", starsText(a.rating), a.freelance ? "Avulso" : "", a.rolePt, a.languages.join(", ")].filter(Boolean).join(" · ") || "Sem função",
+                subtitle: [a.favorite ? "♥" : "", starsText(a.rating), clientScoreText(scores.get(a.id)), a.freelance ? "Avulso" : "", a.rolePt, a.languages.join(", ")].filter(Boolean).join(" · ") || "Sem função",
                 warn: a.blacklisted ? "Lista negra" : a.cnhUrl ? "" : "Sem CNH",
               }))}
             selected={p.agentIds}

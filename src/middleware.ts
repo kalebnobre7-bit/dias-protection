@@ -17,8 +17,8 @@ export function middleware(request: NextRequest) {
     return;
   }
 
-  // Links de credenciamento e de proposta: páginas únicas, fora das rotas de idioma
-  if (isLocale(first) || first === "credenciamento" || first === "proposta") return;
+  // Links de credenciamento, proposta e pesquisa: páginas únicas, fora das rotas de idioma
+  if (isLocale(first) || first === "credenciamento" || first === "proposta" || first === "avaliacao") return;
 
   const accept = request.headers.get("accept-language")?.toLowerCase() ?? "";
   const locale = accept.startsWith("pt") || !accept ? defaultLocale : "en";
