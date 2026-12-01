@@ -7,7 +7,7 @@ import { LinkLoading, LinkOffline } from "@/components/LinkStatus";
 import { formatDate, formatDoc, jobDatesText } from "@/lib/admin/labels";
 import { getBrowserClient } from "@/lib/supabase";
 
-type Person = { name: string; role: string | null; kind: "agent" | "driver"; photoUrl: string | null; documentId: string | null; cnhUrl: string | null };
+type Person = { name: string; role: string | null; kind: "agent" | "driver"; photoUrl: string | null; documentId: string | null };
 type Car = { model: string; plate: string | null; color: string | null; photoUrl: string | null };
 type Share = { expiresAt: string; startsAt: string; endsAt: string | null; days: string[]; team: Person[]; vehicles: Car[] };
 
@@ -104,14 +104,6 @@ export default function CredentialPage() {
                       {p.documentId && <p className="num mt-1">Documento: {formatDoc(p.documentId)}</p>}
                     </div>
                   </div>
-                  {p.cnhUrl && (
-                    <figure className="relative overflow-hidden rounded-lg">
-                      <img src={p.cnhUrl} alt={`CNH de ${p.name}`} className="w-full" />
-                      <figcaption className="absolute inset-0 grid place-items-center text-center text-sm font-semibold uppercase tracking-[0.1em] text-black/30 [text-shadow:0_0_2px_rgb(255_255_255/0.6)]">
-                        {mark}
-                      </figcaption>
-                    </figure>
-                  )}
                 </li>
               ))}
             </ul>

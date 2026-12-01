@@ -498,7 +498,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
       {!props.isNew && (
         <ShareLinks
           title="Link de credenciamento"
-          hint="Para a portaria do evento ou condomínio: foto, nome, função e documento da equipe salva neste serviço (CNH só dos motoristas) e modelo, cor e placa dos veículos. Sem telefone."
+          hint="Para a portaria do evento ou condomínio: foto, nome, função e documento mascarado (***.456.789-**) da equipe salva neste serviço e modelo, cor e placa dos veículos. Sem telefone nem CNH."
           path="credenciamento"
           target={{ jobId: j.id }}
           // Padrão: dia seguinte ao fim do serviço

@@ -3,6 +3,15 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01m",
+    date: "2026-12-01",
+    title: "Credenciamento mais protegido (LGPD)",
+    items: [
+      "Link da portaria: o documento da equipe aparece mascarado (CPF como ***.456.789-**) e a CNH não vai mais no link.",
+      "No painel, currículo e documento do serviço fechado continuam com o documento e a CNH completos.",
+    ],
+  },
+  {
     id: "2026-12-01l",
     date: "2026-12-01",
     title: "Links do cliente mais claros",
