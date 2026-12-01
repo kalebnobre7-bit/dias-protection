@@ -3,6 +3,17 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01l",
+    date: "2026-12-01",
+    title: "Links do cliente mais claros",
+    items: [
+      "Proposta, avaliação e credenciamento: enquanto carrega aparece um indicador, e se a internet do cliente cair aparece \"Não deu para carregar\" com botão Tentar de novo (antes dizia que o link estava inválido).",
+      "Avaliação: o aviso \"dê uma nota ao serviço\" aparece logo embaixo das estrelas, e o campo em foco fica destacado.",
+      "Proposta e avaliação em inglês: o celular do cliente reconhece o idioma (tradutor automático e leitor de tela).",
+      "Aba PT/EN da proposta maior para tocar no celular.",
+    ],
+  },
+  {
     id: "2026-12-01k",
     date: "2026-12-01",
     title: "Documentos mais caprichados",

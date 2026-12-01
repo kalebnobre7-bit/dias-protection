@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { DocShell, type DocAgent, type DocVehicle } from "@/components/admin/doc";
 import { ProposalDocument, type DocClient, type DocCompany } from "@/components/admin/ProposalDocument";
+import { LinkLoading, LinkOffline } from "@/components/LinkStatus";
 import { localContent } from "@/data/content";
 import { DOC_LABELS, docDate, type DocLang } from "@/lib/admin/proposal-i18n";
 import { DEFAULT_SETTINGS } from "@/lib/admin/settings";
@@ -141,7 +142,7 @@ function parse(data: Raw): Share {
 // Página aberta pelo cliente a partir do link gerado na proposta (?t=código). Rota estática: os dados
 // vêm da função proposal_share, que só responde com código válido, dentro do prazo e não revogado.
 export default function ProposalLinkPage() {
-  const [share, setShare] = useState<Share | null | "loading">("loading");
+  const [share, setShare] = useState<Share | null | "loading" | "offline">("loading");
   const [token, setToken] = useState("");
   const [langChoice, setLangChoice] = useState<DocLang | null>(null);
   const [name, setName] = useState("");
@@ -157,10 +158,17 @@ export default function ProposalLinkPage() {
     setToken(t);
     getBrowserClient()
       .rpc("proposal_share", { p_token: t })
-      .then(({ data, error }) => setShare(error || !data ? null : parse(obj(data))));
+      .then(({ data, error }) => setShare(error ? "offline" : !data ? null : parse(obj(data))));
   }, []);
 
-  if (share === "loading") return <div className="min-h-dvh bg-[#e9ebee]" />;
+  // Idioma da página segue a escolha do cliente (leitor de tela e tradutor do navegador)
+  const pageLang = share && typeof share === "object" ? (langChoice ?? share.language) : null;
+  useEffect(() => {
+    if (pageLang) document.documentElement.lang = pageLang === "en" ? "en" : "pt-BR";
+  }, [pageLang]);
+
+  if (share === "loading") return <LinkLoading className="bg-[#e9ebee] text-[#141922]" />;
+  if (share === "offline") return <LinkOffline />;
 
   if (!share) {
     // Sem a proposta não dá para saber o idioma do cliente: português e inglês juntos
@@ -185,7 +193,7 @@ export default function ProposalLinkPage() {
 
   async function accept(e: React.FormEvent) {
     e.preventDefault();
-    if (sending || name.trim().length < 3 || share === null || share === "loading") return;
+    if (sending || name.trim().length < 3 || typeof share !== "object" || share === null) return;
     setSending(true);
     setFailed(false);
     const { data, error } = await getBrowserClient().rpc("accept_proposal", { p_token: token, p_name: name });
@@ -213,7 +221,7 @@ export default function ProposalLinkPage() {
           aria-label={copy.name}
           autoComplete="name"
           maxLength={120}
-          className="min-h-11 w-full rounded-lg border border-[#141922]/25 bg-white px-3 text-[0.9375rem] text-[#141922] outline-none focus:border-[#141922]/60"
+          className="min-h-11 w-full rounded-lg border border-[#141922]/25 bg-white px-3 text-[0.9375rem] text-[#141922] focus:border-[#141922]/60"
         />
         <button
           type="submit"
@@ -222,7 +230,11 @@ export default function ProposalLinkPage() {
         >
           {sending ? copy.sending : copy.accept}
         </button>
-        {failed && <p className="text-[#b42318]">{copy.failed}</p>}
+        {failed && (
+          <p role="alert" className="text-[#b42318]">
+            {copy.failed}
+          </p>
+        )}
       </form>
       <div className="hidden print:block">
         <div className="min-h-14 border-b border-[#141922]/40" />
@@ -249,7 +261,7 @@ export default function ProposalLinkPage() {
                 type="button"
                 aria-pressed={lang === l}
                 onClick={() => setLangChoice(l)}
-                className={`min-h-9 border-b-2 px-3 text-[0.875rem] font-medium transition-colors duration-200 ${
+                className={`min-h-11 border-b-2 px-3 text-[0.875rem] sm:min-h-9 font-medium transition-colors duration-200 ${
                   lang === l ? "border-text text-text" : "border-transparent text-muted hover:text-text"
                 }`}
               >

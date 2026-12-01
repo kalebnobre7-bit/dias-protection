@@ -4,6 +4,7 @@ import { Star as IconStar } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Emblem, Wordmark } from "@/components/brand/Logo";
+import { LinkLoading, LinkOffline } from "@/components/LinkStatus";
 import { localContent } from "@/data/content";
 import { docDate, type DocLang } from "@/lib/admin/proposal-i18n";
 import { getBrowserClient } from "@/lib/supabase";
@@ -106,12 +107,12 @@ function Initials({ name }: { name: string }) {
   );
 }
 
-const fieldClass = "w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-[0.9375rem] text-text outline-none placeholder:text-muted focus:border-line-strong";
+const fieldClass = "w-full rounded-lg border border-line bg-ink px-3 py-2.5 text-[0.9375rem] text-text placeholder:text-muted focus:border-line-strong";
 
 // Página aberta pelo cliente a partir do link gerado no serviço (?t=código). Rota estática: os dados vêm da
 // função survey_share e a resposta vai pela submit_survey, que só aceitam código válido e uma resposta por link.
 export default function SurveyPage() {
-  const [share, setShare] = useState<Share | null | "loading">("loading");
+  const [share, setShare] = useState<Share | null | "loading" | "offline">("loading");
   const [token, setToken] = useState("");
   const [langChoice, setLangChoice] = useState<DocLang | null>(null);
   const [overall, setOverall] = useState<number | null>(null);
@@ -130,10 +131,17 @@ export default function SurveyPage() {
     setToken(t);
     getBrowserClient()
       .rpc("survey_share", { p_token: t })
-      .then(({ data, error }) => setShare(error ? null : ((data as Share | null) ?? null)));
+      .then(({ data, error }) => setShare(error ? "offline" : ((data as Share | null) ?? null)));
   }, []);
 
-  if (share === "loading") return <div className="min-h-dvh bg-ink" />;
+  // Idioma da página segue a escolha do cliente (leitor de tela e tradutor do navegador)
+  const pageLang = share && typeof share === "object" ? (langChoice ?? (share.language === "en" ? "en" : "pt")) : null;
+  useEffect(() => {
+    if (pageLang) document.documentElement.lang = pageLang === "en" ? "en" : "pt-BR";
+  }, [pageLang]);
+
+  if (share === "loading") return <LinkLoading />;
+  if (share === "offline") return <LinkOffline />;
 
   if (!share) {
     // Sem a pesquisa não dá para saber o idioma do cliente: português e inglês juntos
@@ -169,6 +177,7 @@ export default function SurveyPage() {
     if (state === "sending") return;
     if (!overall) {
       setState("missing");
+      document.querySelector<HTMLButtonElement>("#overall button")?.focus();
       return;
     }
     setState("sending");
@@ -228,9 +237,14 @@ export default function SurveyPage() {
             <p className="text-[0.9375rem] text-muted">{t.lead}</p>
 
             <section className="space-y-5 rounded-xl border border-line bg-ink-2 p-4 md:p-5">
-              <div className="space-y-1">
+              <div id="overall" className="space-y-1">
                 <h2 className="font-semibold">{t.overall}</h2>
                 <StarPicker value={overall} onChange={setOverall} label={t.overall} size="size-9" stars={t.stars} />
+                {state === "missing" && !overall && (
+                  <p role="alert" className="text-[0.875rem] text-danger">
+                    {t.needOverall}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <h2 className="font-semibold">{t.recommend}</h2>
@@ -301,8 +315,11 @@ export default function SurveyPage() {
             </label>
 
             <div className="space-y-2">
-              {state === "missing" && !overall && <p className="text-[0.875rem] text-danger">{t.needOverall}</p>}
-              {state === "failed" && <p className="text-[0.875rem] text-danger">{t.failed}</p>}
+              {state === "failed" && (
+                <p role="alert" className="text-[0.875rem] text-danger">
+                  {t.failed}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={state === "sending"}

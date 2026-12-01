@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Emblem, Wordmark } from "@/components/brand/Logo";
+import { LinkLoading, LinkOffline } from "@/components/LinkStatus";
 import { formatDate, formatDoc, jobDatesText } from "@/lib/admin/labels";
 import { getBrowserClient } from "@/lib/supabase";
 
@@ -43,7 +44,7 @@ function Initials({ name }: { name: string }) {
 // Página aberta pela portaria a partir do link gerado no serviço (?t=código). Rota estática: os dados
 // vêm da função credential_share, que só responde com código válido, dentro do prazo e não revogado.
 export default function CredentialPage() {
-  const [share, setShare] = useState<Share | null | "loading">("loading");
+  const [share, setShare] = useState<Share | null | "loading" | "offline">("loading");
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("t") ?? "";
@@ -53,10 +54,11 @@ export default function CredentialPage() {
     }
     getBrowserClient()
       .rpc("credential_share", { p_token: token })
-      .then(({ data, error }) => setShare(error ? null : ((data as Share | null) ?? null)));
+      .then(({ data, error }) => setShare(error ? "offline" : ((data as Share | null) ?? null)));
   }, []);
 
-  if (share === "loading") return <div className="min-h-dvh bg-ink" />;
+  if (share === "loading") return <LinkLoading />;
+  if (share === "offline") return <LinkOffline />;
 
   if (!share) {
     return (
@@ -82,7 +84,7 @@ export default function CredentialPage() {
             <Wordmark className="h-11" />
           </div>
           <div className="text-right text-[0.8125rem]">
-            <p className="font-semibold uppercase tracking-[0.12em] text-muted">Credenciamento</p>
+            <h1 className="font-semibold uppercase tracking-[0.12em] text-muted">Credenciamento</h1>
             <p className="num">Serviço: {dates}</p>
             <p className="num text-muted">Válido até {formatDate(share.expiresAt)}</p>
           </div>
