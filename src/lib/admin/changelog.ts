@@ -3,6 +3,16 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01n",
+    date: "2026-12-01",
+    title: "Painel e links no endereço publicado",
+    items: [
+      "O painel passa a funcionar em kalebnobre7-bit.github.io/dias-protection/admin, com o mesmo login.",
+      "Links de proposta, credenciamento e avaliação copiados de lá já saem com o endereço publicado e abrem no celular do cliente.",
+      "Equipe e Frota do site seguem o painel a cada atualização publicada.",
+    ],
+  },
+  {
     id: "2026-12-01m",
     date: "2026-12-01",
     title: "Credenciamento mais protegido (LGPD)",

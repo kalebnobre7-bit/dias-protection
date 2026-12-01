@@ -30,6 +30,9 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_SITE_URL: https://kalebnobre7-bit.github.io/dias-protection
+          # Painel, links do cliente e Equipe/Frota. Chave publishable (pública): quem protege os dados é o RLS
+          NEXT_PUBLIC_SUPABASE_URL: https://idebbiyshzkufcyixnwd.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_7bYMFyhwpppYWtJni-0k4A_-1ldAgRP
           # ID do Microsoft Clarity (variável do repositório CLARITY_ID); vazio = sem Clarity
           NEXT_PUBLIC_CLARITY_ID: ${{ vars.CLARITY_ID }}
       - run: cp scripts/pages-index.html out/index.html && touch out/.nojekyll
