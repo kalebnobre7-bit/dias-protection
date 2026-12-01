@@ -3,6 +3,19 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01j",
+    date: "2026-12-01",
+    title: "Site mais confortável no celular",
+    items: [
+      "Menu do celular fecha com Esc e marca a página em que a pessoa está.",
+      "Rodapé: links maiores para tocar com o dedo, e o botão flutuante de pedido não cobre mais o fim da página; em inglês a cidade aparece como \"Brazil\".",
+      "Pedido: os passos da trilha no topo ficaram mais fáceis de tocar no celular.",
+      "Cartão digital: troca de idioma e link para o site mais fáceis de tocar.",
+      "Segurança de patrimônio ganhou a imagem de prévia ao compartilhar o link no WhatsApp e no LinkedIn.",
+      "Quem pede \"reduzir movimento\" no celular vê o site sem atrasos de animação.",
+    ],
+  },
+  {
     id: "2026-12-01i",
     date: "2026-12-01",
     title: "Painel mais confortável no celular",

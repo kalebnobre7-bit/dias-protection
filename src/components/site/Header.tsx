@@ -37,8 +37,12 @@ export function Header({ locale, dict }: Props) {
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    // Esc fecha o menu
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (open) document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
   useEffect(() => {
@@ -58,7 +62,7 @@ export function Header({ locale, dict }: Props) {
       }`}
     >
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
-        <Link href={`/${locale}`} className="flex min-h-11 items-center gap-2.5 text-text" aria-label="Dias Protection">
+        <Link href={`/${locale}`} className="flex min-h-11 min-w-11 items-center gap-2.5 text-text" aria-label="Dias Protection">
           <Emblem className="h-11" />
           <span className="hidden sm:flex">
             <Wordmark className="h-11" />
@@ -119,7 +123,7 @@ export function Header({ locale, dict }: Props) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
             // `absolute` e não `fixed`: o backdrop-filter do header vira o bloco de referência de filhos fixed, e o painel ficava sem altura (texto vazava sobre a página, sem fundo)
-            className="absolute inset-x-0 top-full flex h-[calc(100dvh-4.5rem)] flex-col bg-ink px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
+            className="absolute inset-x-0 top-full flex h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto bg-ink px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
           >
             <ul className="border-t border-line">
               {[{ href: `/${locale}`, label: dict.nav.home }, ...links].map((l, i) => (
@@ -132,7 +136,7 @@ export function Header({ locale, dict }: Props) {
                   <Link
                     href={l.href}
                     className="flex items-center justify-between border-b border-line py-4 text-[1.75rem] font-semibold tracking-[-0.025em]"
-                    aria-current={pathname === l.href ? "page" : undefined}
+                    aria-current={(i ? isActive(l.href) : pathname === l.href) ? "page" : undefined}
                   >
                     {l.label}
                     <span aria-hidden className="text-xl font-normal text-muted">›</span>

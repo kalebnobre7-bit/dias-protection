@@ -36,7 +36,7 @@ export function LocaleToggle({ locale, hrefs, label }: Props) {
             href={hrefs[id]}
             hrefLang={id}
             title={name}
-            className="group grid h-full w-10 place-items-center rounded-full transition-transform duration-300 ease-[var(--ease-snap)] active:scale-[0.94]"
+            className="group relative grid h-full w-10 place-items-center rounded-full transition-transform after:absolute after:-inset-x-0.5 after:-inset-y-[5px] after:content-[''] duration-300 ease-[var(--ease-snap)] active:scale-[0.94]"
           >
             {flag}
             <span className="sr-only">{name}</span>

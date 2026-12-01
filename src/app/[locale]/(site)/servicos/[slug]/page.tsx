@@ -75,7 +75,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-28 text-center md:px-8 md:pb-20 md:pt-56 md:text-left">
           <HeroIn>
             <nav aria-label={locale === "pt" ? "Navegação" : "Breadcrumb"} className="text-[0.9375rem]">
-              <Link href={`/${locale}/servicos`} className="text-muted transition-colors duration-300 hover:text-text">
+              <Link href={`/${locale}/servicos`} className="inline-flex min-h-11 items-center text-muted transition-colors duration-300 hover:text-text md:min-h-0">
                 {dict.nav.services}
               </Link>
               <span aria-hidden className="mx-2 text-muted">›</span>

@@ -165,7 +165,7 @@ export function Configurator({ content, dict, locale }: Props) {
                     onClick={() => go(i)}
                     aria-current={i === step ? "step" : undefined}
                     aria-label={`${i + 1}. ${t.steps[k]}`}
-                    className="group block w-full py-2 disabled:cursor-default"
+                    className="group flex min-h-11 w-full flex-col justify-center py-2 disabled:cursor-default md:block md:min-h-0"
                   >
                     <span
                       className={`block h-1 rounded-full transition-colors duration-300 ${

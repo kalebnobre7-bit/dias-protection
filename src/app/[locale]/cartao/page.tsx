@@ -71,6 +71,7 @@ export default async function CardPage({ params }: Props) {
   return (
     <main className="relative isolate flex min-h-dvh flex-col overflow-hidden px-4 pb-10 pt-6">
       <JsonLd data={personJsonLd(company, locale)} />
+      <h1 className="sr-only">{`${company.founderName} · ${company.brandName}`}</h1>
       {/* Fundo: marinho no topo + brilho azul discreto atrás do cartão */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-ink">
         <div className="absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(90%_60%_at_50%_0%,var(--color-navy-2)_0%,transparent_100%)]" />
@@ -156,7 +157,7 @@ export default async function CardPage({ params }: Props) {
         </div>
 
         <div className="mt-auto flex flex-col items-center gap-2 pt-10 text-center">
-          <Link href={`/${locale}`} className="link-chevron text-[0.9375rem]">
+          <Link href={`/${locale}`} className="link-chevron min-h-11 text-[0.9375rem]">
             <Globe className="size-4" aria-hidden />
             {dict.card.site}
           </Link>
