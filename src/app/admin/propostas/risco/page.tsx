@@ -9,7 +9,7 @@ import { localContent } from "@/data/content";
 import { useSession } from "@/lib/admin/auth";
 import { formatDateLong } from "@/lib/admin/labels";
 import { docDate, docPeriod, docText, type DocLang } from "@/lib/admin/proposal-i18n";
-import { riskLevelColor, riskLevelLabel, riskScoreLabel, THREAT_PRESETS, threatLevel } from "@/lib/admin/risk";
+import { normalizeRisk, riskLevelColor, riskLevelLabel, riskScoreLabel, supportKindLabel, THREAT_PRESETS, threatLevel } from "@/lib/admin/risk";
 import { useSettings } from "@/lib/admin/settings";
 import { useTable } from "@/lib/admin/store";
 import type { RiskLevel, RiskScore } from "@/lib/admin/types";
@@ -40,6 +40,18 @@ const LABELS = {
     measures: "Medidas e protocolos",
     emergency: "Emergência",
     team: "Equipe designada",
+    version: "Versão",
+    support: "Pontos de apoio",
+    distance: "Distância",
+    comms: "Plano de comunicação",
+    codes: "Códigos da equipe",
+    revisions: "Controle de versão",
+    date: "Data",
+    by: "Responsável",
+    changes: "Alterações",
+    preparedBy: "Elaborado por",
+    approvedBy: "Aprovado por",
+    distribution: "Distribuição",
     footer: "Documento confidencial. Distribuição restrita ao cliente e à equipe designada.",
   },
   en: {
@@ -67,6 +79,18 @@ const LABELS = {
     measures: "Measures and protocols",
     emergency: "Emergency",
     team: "Assigned team",
+    version: "Version",
+    support: "Support points",
+    distance: "Distance",
+    comms: "Communication plan",
+    codes: "Team codes",
+    revisions: "Version control",
+    date: "Date",
+    by: "Owner",
+    changes: "Changes",
+    preparedBy: "Prepared by",
+    approvedBy: "Approved by",
+    distribution: "Distribution",
     footer: "Confidential document. Distribution restricted to the client and the assigned team.",
   },
 } as const;
@@ -84,7 +108,7 @@ function Level({ level, lang }: { level: RiskLevel; lang: DocLang }) {
   );
 }
 
-// Análise de risco da proposta: folha A4 interna (ameaças, locais, rotas, medidas, emergência e equipe), PT/EN.
+// Análise de risco da proposta: folha A4 interna (ameaças, locais, rotas, pontos de apoio, medidas, comunicação, equipe e versão), PT/EN.
 // Rota estática como o documento da proposta; a proposta vem de ?id=
 export default function RiskDocumentPage() {
   const session = useSession();
@@ -113,7 +137,7 @@ export default function RiskDocumentPage() {
   }
 
   const p = proposals.find((x) => x.id === id);
-  const risk = p?.risk;
+  const risk = p?.risk ? normalizeRisk(p.risk) : null;
   if (!p || !risk) {
     return (
       <Shell>
@@ -135,6 +159,17 @@ export default function RiskDocumentPage() {
   const routes = risk.routes.filter((x) => x.from.trim() || x.to.trim());
   const measures = lines(risk.measures);
   const emergency = lines(risk.emergency);
+  const support = risk.support.filter((x) => x.name.trim());
+  const comms = lines(risk.comms);
+  const codes = risk.codes.filter((x) => x.word.trim());
+  const revisions = risk.revisions.filter((x) => x.version.trim());
+  const distribution = lines(risk.distribution);
+  // Versão vigente = última revisão; sem revisão, vale a data de hoje
+  const current = revisions.at(-1);
+  const signers = ([
+    [t.preparedBy, risk.preparedBy],
+    [t.approvedBy, risk.approvedBy],
+  ] as const).filter(([, v]) => v.trim());
   const company = { ...settings.company, brandName: localContent.company.brandName, tagline: localContent.company.tagline };
   const highlights = ([
     [t.client, client ? client.company || client.name : ""],
@@ -178,8 +213,13 @@ export default function RiskDocumentPage() {
       <DocSheet>
         <DocBrandHeader kind={t.kind}>
           <p className="mt-2 text-[0.8125rem] text-[#141922]/65">
-            {t.issuedOn} {docDate(new Date().toISOString().slice(0, 10), lang)}
+            {t.issuedOn} {docDate(current?.date || new Date().toISOString().slice(0, 10), lang)}
           </p>
+          {current && (
+            <p className="mt-0.5 text-[0.8125rem] text-[#141922]/65">
+              {t.version} {current.version}
+            </p>
+          )}
           <p className="mt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#b91c1c]">{t.confidential}</p>
         </DocBrandHeader>
 
@@ -331,6 +371,36 @@ export default function RiskDocumentPage() {
           </section>
         )}
 
+        {support.length > 0 && (
+          <section className="mt-10 break-inside-avoid">
+            <DocLabel>{t.support}</DocLabel>
+            <table className="mt-3 w-full text-[0.875rem]">
+              <thead className="border-b border-[#141922]/25">
+                <tr>
+                  <th className={th}>{t.place}</th>
+                  <th className={`${th} !pr-0 text-right`}>{t.distance}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {support.map((x) => (
+                  <tr key={x.id} className="border-b border-[#141922]/10">
+                    <td className={td}>
+                      <p className="font-medium">
+                        <span className="mr-2 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#141922]/55">{supportKindLabel[lang][x.kind]}</span>
+                        {tx(x.name)}
+                      </p>
+                      {(x.address.trim() || x.phone.trim()) && (
+                        <p className="mt-0.5 text-[0.8125rem] text-[#141922]/70">{[x.address.trim(), x.phone.trim()].filter(Boolean).join(" · ")}</p>
+                      )}
+                    </td>
+                    <td className={`${td} !pr-0 whitespace-nowrap text-right`}>{tx(x.distance)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
         {(measures.length > 0 || emergency.length > 0) && (
           <section className="mt-10 grid gap-8 break-inside-avoid sm:grid-cols-2">
             {([
@@ -355,6 +425,37 @@ export default function RiskDocumentPage() {
           </section>
         )}
 
+        {(comms.length > 0 || codes.length > 0) && (
+          <section className="mt-10 grid gap-8 break-inside-avoid sm:grid-cols-2">
+            {comms.length > 0 && (
+              <div>
+                <DocLabel>{t.comms}</DocLabel>
+                <ul className="mt-3 space-y-1.5 text-[0.875rem] leading-relaxed">
+                  {comms.map((line) => (
+                    <li key={line} className="flex gap-2">
+                      <span className="mt-2 size-1 shrink-0 rounded-full bg-[#141922]/50" />
+                      {tx(line)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {codes.length > 0 && (
+              <div>
+                <DocLabel>{t.codes}</DocLabel>
+                <dl className="mt-3 text-[0.875rem]">
+                  {codes.map((x) => (
+                    <div key={x.id} className="flex gap-3 border-b border-[#141922]/10 py-1.5">
+                      <dt className="w-28 shrink-0 font-semibold">{x.word}</dt>
+                      <dd className="text-[#141922]/75">{tx(x.meaning)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </section>
+        )}
+
         {team.length > 0 && (
           <section className="mt-10 break-inside-avoid">
             <DocLabel>{t.team}</DocLabel>
@@ -366,6 +467,51 @@ export default function RiskDocumentPage() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {(revisions.length > 0 || signers.length > 0 || distribution.length > 0) && (
+          <section className="mt-10 break-inside-avoid">
+            <DocLabel>{t.revisions}</DocLabel>
+            {revisions.length > 0 && (
+              <table className="mt-3 w-full text-[0.875rem]">
+                <thead className="border-b border-[#141922]/25">
+                  <tr>
+                    <th className={th}>{t.version}</th>
+                    <th className={th}>{t.date}</th>
+                    <th className={`${th} !pr-0`}>{t.changes}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {revisions.map((x) => (
+                    <tr key={x.id} className="border-b border-[#141922]/10">
+                      <td className={`${td} font-semibold`}>{x.version}</td>
+                      <td className={`${td} whitespace-nowrap`}>{x.date ? docDate(x.date, lang) : ""}</td>
+                      <td className={`${td} !pr-0`}>
+                        {tx(x.notes)}
+                        {x.by.trim() && <span className="block text-[0.8125rem] text-[#141922]/60">{x.by}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {distribution.length > 0 && (
+              <p className="mt-4 text-[0.8125rem] text-[#141922]/70">
+                <span className="font-semibold text-[#141922]">{t.distribution}:</span> {distribution.join(" · ")}
+              </p>
+            )}
+            {/* Assinaturas: linha em branco para assinar o impresso */}
+            {signers.length > 0 && (
+              <div className="mt-10 grid gap-10 sm:grid-cols-2">
+                {signers.map(([label, name]) => (
+                  <div key={label} className="border-t border-[#141922]/40 pt-2 text-[0.8125rem]">
+                    <p className="font-semibold">{name}</p>
+                    <p className="text-[#141922]/60">{label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

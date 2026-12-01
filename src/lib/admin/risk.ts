@@ -1,5 +1,5 @@
 import type { DocLang } from "./proposal-i18n";
-import type { Proposal, Risk, RiskLevel, RiskScore } from "./types";
+import type { Proposal, Risk, RiskLevel, RiskScore, RiskSupportKind } from "./types";
 
 export const RISK_LEVELS: RiskLevel[] = ["low", "medium", "high", "critical"];
 
@@ -41,13 +41,39 @@ export const THREAT_PRESETS: Record<string, string> = {
   "Enchente ou chuva forte": "Flooding or heavy rain",
 };
 
+export const supportKindLabel: Record<DocLang, Record<RiskSupportKind, string>> = {
+  pt: { hospital: "Hospital", police: "Delegacia", fire: "Bombeiros", other: "Apoio" },
+  en: { hospital: "Hospital", police: "Police station", fire: "Fire station", other: "Support" },
+};
+
 export function blankRisk(): Risk {
-  return { level: "medium", summary: "", threats: [], places: [], routes: [], measures: "", emergency: "" };
+  return {
+    level: "medium",
+    summary: "",
+    threats: [],
+    places: [],
+    routes: [],
+    measures: "",
+    emergency: "",
+    support: [],
+    comms: "",
+    codes: [],
+    revisions: [],
+    preparedBy: "",
+    approvedBy: "",
+    distribution: "",
+  };
+}
+
+// Análises salvas antes dos pontos de apoio, comunicação e versão não têm esses campos
+export function normalizeRisk(risk: Partial<Risk>): Risk {
+  return { ...blankRisk(), ...risk };
 }
 
 // Textos digitados na análise que entram na aba Inglês (ameaças do catálogo já têm tradução)
 export function riskTexts(risk: Proposal["risk"]): string[] {
   if (!risk) return [];
+  risk = normalizeRisk(risk);
   return [
     risk.summary,
     ...risk.threats.flatMap((x) => [THREAT_PRESETS[x.threat] ? "" : x.threat, x.measures]),
@@ -55,5 +81,9 @@ export function riskTexts(risk: Proposal["risk"]): string[] {
     ...risk.routes.flatMap((x) => [x.from, x.to, x.notes]),
     ...risk.measures.split("\n"),
     ...risk.emergency.split("\n"),
+    ...risk.support.flatMap((x) => [x.name, x.distance]),
+    ...risk.comms.split("\n"),
+    ...risk.codes.map((x) => x.meaning),
+    ...risk.revisions.map((x) => x.notes),
   ];
 }

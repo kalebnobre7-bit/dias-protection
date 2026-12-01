@@ -3,6 +3,15 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01h",
+    date: "2026-12-01",
+    title: "Análise de risco completa",
+    items: [
+      "Proposta › aba Risco: pontos de apoio (hospital, delegacia, bombeiros) com endereço, distância e telefone; plano de comunicação e códigos da equipe; controle de versão com revisões, elaborado/aprovado por e distribuição.",
+      "Documento de risco: tabela de pontos de apoio, comunicação e códigos, histórico de versões, versão vigente no cabeçalho e linhas de assinatura, em PT/EN.",
+    ],
+  },
+  {
     id: "2026-12-01g",
     date: "2026-12-01",
     title: "Aviso de serviço sem custos",

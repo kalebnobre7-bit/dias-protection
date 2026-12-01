@@ -40,7 +40,7 @@ import { available, brl, byRank, formatDate, proposalStatusLabel, proposalStatus
 import { currentMonth, taxSuggestion } from "@/lib/admin/finance";
 import { blankPricing, CALC_PRICING_KEY, normalizePricing, pricingJobCosts, syncPricingItems } from "@/lib/admin/pricing";
 import { textsToTranslate } from "@/lib/admin/proposal-i18n";
-import { blankRisk } from "@/lib/admin/risk";
+import { blankRisk, normalizeRisk } from "@/lib/admin/risk";
 import {
   blankProposal,
   daysText,
@@ -768,7 +768,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
       {tab === "risk" &&
         (p.risk ? (
           <>
-            <RiskEditor value={p.risk} onChange={(v) => set("risk", v)} />
+            <RiskEditor value={normalizeRisk(p.risk)} onChange={(v) => set("risk", v)} />
             <div className="flex flex-wrap gap-2 border-t border-line pt-4">
               <Button onClick={openRisk}>
                 <IconDoc className="size-4" /> Abrir análise de risco

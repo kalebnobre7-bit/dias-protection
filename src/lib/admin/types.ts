@@ -192,6 +192,11 @@ export type RiskScore = 1 | 2 | 3; // baixa, média, alta
 export type RiskThreat = { id: string; threat: string; likelihood: RiskScore; impact: RiskScore; measures: string };
 export type RiskPlace = { id: string; name: string; level: RiskLevel; notes: string };
 export type RiskRoute = { id: string; from: string; to: string; alternative: boolean; level: RiskLevel; notes: string };
+export type RiskSupportKind = "hospital" | "police" | "fire" | "other";
+// Ponto de apoio perto da operação (hospital, delegacia…); distância em texto livre, ex.: "2 km · 6 min"
+export type RiskSupport = { id: string; kind: RiskSupportKind; name: string; address: string; distance: string; phone: string };
+export type RiskCode = { id: string; word: string; meaning: string }; // código verbal da equipe
+export type RiskRevision = { id: string; version: string; date: string; by: string; notes: string }; // "YYYY-MM-DD"
 export type Risk = {
   level: RiskLevel; // nível geral da operação
   summary: string;
@@ -199,7 +204,14 @@ export type Risk = {
   places: RiskPlace[];
   routes: RiskRoute[];
   measures: string; // protocolos gerais, um por linha
-  emergency: string; // hospitais, delegacias, contatos de emergência, um por linha
+  emergency: string; // contatos de emergência, um por linha
+  support: RiskSupport[];
+  comms: string; // plano de comunicação: canais e rotina de check-in, um por linha
+  codes: RiskCode[];
+  revisions: RiskRevision[]; // controle de versão; a última é a vigente
+  preparedBy: string;
+  approvedBy: string;
+  distribution: string; // quem recebe o documento, um por linha
 };
 
 // Proposta comercial / orçamento. Vira documento A4 em /admin/propostas/documento?id=…

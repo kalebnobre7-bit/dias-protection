@@ -2,11 +2,12 @@
 
 import { Plus as IconPlus, X as IconClose } from "lucide-react";
 
+import { today } from "@/components/admin/ShareLinks";
 import { Button, Field, Section, Select, TextArea, cell } from "@/components/admin/ui";
-import { RISK_LEVELS, riskLevelColor, riskLevelLabel, riskScoreLabel, THREAT_PRESETS, threatLevel } from "@/lib/admin/risk";
-import type { Risk, RiskLevel, RiskScore } from "@/lib/admin/types";
+import { RISK_LEVELS, riskLevelColor, riskLevelLabel, riskScoreLabel, supportKindLabel, THREAT_PRESETS, threatLevel } from "@/lib/admin/risk";
+import type { Risk, RiskLevel, RiskScore, RiskSupportKind } from "@/lib/admin/types";
 
-type ListKey = "threats" | "places" | "routes";
+type ListKey = "threats" | "places" | "routes" | "support" | "codes" | "revisions";
 
 const SCORES: RiskScore[] = [1, 2, 3];
 const small = `input ${cell} !min-h-9`;
@@ -49,7 +50,7 @@ function AddButton({ onClick, children }: { onClick: () => void; children: React
   );
 }
 
-// Aba Risco da proposta: ameaças (probabilidade × impacto), locais, rotas, medidas e emergência
+// Aba Risco da proposta: ameaças (probabilidade × impacto), locais, rotas, pontos de apoio, medidas, comunicação e versão
 export function RiskEditor({ value, onChange }: { value: Risk; onChange: (v: Risk) => void }) {
   const put = <K extends keyof Risk>(key: K, v: Risk[K]) => onChange({ ...value, [key]: v });
   // Atualiza uma linha de uma das listas pelo id
@@ -205,9 +206,103 @@ export function RiskEditor({ value, onChange }: { value: Risk; onChange: (v: Ris
       <Field label="Medidas e protocolos" hint="Um por linha. Ex.: check-in de 30 em 30 min, código de pânico, veículo reserva.">
         <TextArea rows={4} value={value.measures} onChange={(e) => put("measures", e.target.value)} />
       </Field>
-      <Field label="Emergência" hint="Um por linha: hospital de referência, delegacia, contatos.">
+      <Field label="Emergência" hint="Um por linha: contatos de emergência e o que fazer em cada caso.">
         <TextArea rows={3} value={value.emergency} onChange={(e) => put("emergency", e.target.value)} />
       </Field>
+
+      <Section
+        title="Pontos de apoio"
+        action={
+          <AddButton onClick={() => put("support", [...value.support, { id: crypto.randomUUID(), kind: "hospital", name: "", address: "", distance: "", phone: "" }])}>
+            Ponto
+          </AddButton>
+        }
+      >
+        {value.support.length > 0 && (
+          <ul className="divide-y divide-line border-y border-line">
+            {value.support.map((x) => (
+              <li key={x.id} className="space-y-1 py-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <Select
+                    className="!min-h-9 !w-auto !py-1 !text-[0.875rem]"
+                    value={x.kind}
+                    onChange={(e) => patch("support", x.id, { kind: e.target.value as RiskSupportKind })}
+                    aria-label="Tipo de apoio"
+                  >
+                    {(Object.keys(supportKindLabel.pt) as RiskSupportKind[]).map((k) => (
+                      <option key={k} value={k}>
+                        {supportKindLabel.pt[k]}
+                      </option>
+                    ))}
+                  </Select>
+                  <input className={`${small} min-w-[10rem] flex-1`} value={x.name} onChange={(e) => patch("support", x.id, { name: e.target.value })} placeholder="Nome" aria-label="Nome do ponto de apoio" />
+                  <RemoveButton onClick={() => drop("support", x.id)} label="Remover ponto de apoio" />
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  <input className={`${small} min-w-[12rem] flex-[2]`} value={x.address} onChange={(e) => patch("support", x.id, { address: e.target.value })} placeholder="Endereço" aria-label="Endereço" />
+                  <input className={`${small} min-w-[8rem] flex-1`} value={x.distance} onChange={(e) => patch("support", x.id, { distance: e.target.value })} placeholder="Distância (2 km · 6 min)" aria-label="Distância" />
+                  <input className={`${small} min-w-[8rem] flex-1`} value={x.phone} onChange={(e) => patch("support", x.id, { phone: e.target.value })} placeholder="Telefone" aria-label="Telefone" inputMode="tel" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Field label="Plano de comunicação" hint="Um por linha. Ex.: rádio canal 3 entre os agentes, grupo da operação no WhatsApp, check-in com a base de 30 em 30 min.">
+        <TextArea rows={3} value={value.comms} onChange={(e) => put("comms", e.target.value)} />
+      </Field>
+      <Section title="Códigos da equipe" action={<AddButton onClick={() => put("codes", [...value.codes, { id: crypto.randomUUID(), word: "", meaning: "" }])}>Código</AddButton>}>
+        {value.codes.length > 0 && (
+          <ul className="divide-y divide-line border-y border-line">
+            {value.codes.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-1 py-2">
+                <input className={`${small} w-28`} value={x.word} onChange={(e) => patch("codes", x.id, { word: e.target.value })} placeholder="Código" aria-label="Código" />
+                <input className={`${small} min-w-[10rem] flex-1`} value={x.meaning} onChange={(e) => patch("codes", x.id, { meaning: e.target.value })} placeholder="Significado (ex.: retirar o cliente agora)" aria-label="Significado" />
+                <RemoveButton onClick={() => drop("codes", x.id)} label="Remover código" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section
+        title="Controle de versão"
+        action={
+          <AddButton
+            onClick={() => put("revisions", [...value.revisions, { id: crypto.randomUUID(), version: `${value.revisions.length + 1}.0`, date: today(), by: value.preparedBy, notes: "" }])}
+          >
+            Revisão
+          </AddButton>
+        }
+      >
+        {value.revisions.length > 0 && (
+          <ul className="divide-y divide-line border-y border-line">
+            {value.revisions.map((x) => (
+              <li key={x.id} className="space-y-1 py-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <input className={`${small} w-20`} value={x.version} onChange={(e) => patch("revisions", x.id, { version: e.target.value })} placeholder="Versão" aria-label="Versão" />
+                  <input className={`${small} !w-40`} type="date" value={x.date} onChange={(e) => patch("revisions", x.id, { date: e.target.value })} aria-label="Data da revisão" />
+                  <input className={`${small} min-w-[8rem] flex-1`} value={x.by} onChange={(e) => patch("revisions", x.id, { by: e.target.value })} placeholder="Responsável" aria-label="Responsável" />
+                  <RemoveButton onClick={() => drop("revisions", x.id)} label="Remover revisão" />
+                </div>
+                <input className={`${small} w-full`} value={x.notes} onChange={(e) => patch("revisions", x.id, { notes: e.target.value })} placeholder="O que mudou (ex.: emissão inicial, nova rota)" aria-label="O que mudou" />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <Field label="Elaborado por">
+            <input className="input" value={value.preparedBy} onChange={(e) => put("preparedBy", e.target.value)} />
+          </Field>
+          <Field label="Aprovado por">
+            <input className="input" value={value.approvedBy} onChange={(e) => put("approvedBy", e.target.value)} />
+          </Field>
+        </div>
+        <Field label="Distribuição" hint="Quem recebe esta versão, um por linha." className="mt-4">
+          <TextArea rows={2} value={value.distribution} onChange={(e) => put("distribution", e.target.value)} />
+        </Field>
+      </Section>
     </div>
   );
 }
