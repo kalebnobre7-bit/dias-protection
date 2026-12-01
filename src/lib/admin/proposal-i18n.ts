@@ -109,7 +109,6 @@ const EN_TEXT = new Map<string, string>([
   ["Outros", "Other"],
   ["Equipe", "Team"],
   ["Despesas adicionais", "Additional expenses"],
-  ["Diária de até 12h", "Daily rate, up to 12h"],
   ["Deslocamento ponto a ponto, com motorista", "Point-to-point transfer, with driver"],
   ["diária", "day"],
   ["hora", "hour"],
@@ -122,6 +121,7 @@ const EN_WORDS: [RegExp, string][] = [
   [/veículo/g, "vehicle"],
   [/diárias/g, "days"],
   [/diária/g, "day"],
+  [/de até (\d+),(\d+)h/g, "up to $1.$2h"],
   [/de até (\d+)h/g, "up to $1h"],
   [/agentes/g, "agents"],
   [/agente/g, "agent"],
@@ -134,6 +134,8 @@ const enWords = (text: string) => EN_WORDS.reduce((s, [from, to]) => s.replace(f
 // A tradução digitada na proposta vale mais que a automática
 export function docText(text: string, lang: DocLang, en: Record<string, string> = {}): string {
   if (lang === "pt") return text;
+  const daily = /^Diária de até (\d+(?:,\d+)?)h$/.exec(text);
+  if (!en[text.trim()] && daily) return `Daily rate, up to ${daily[1].replace(",", ".")}h`;
   return en[text.trim()] || (EN_TEXT.get(text) ?? (/^\d+ /.test(text) ? enWords(text) : text));
 }
 

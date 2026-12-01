@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { MoneyInput } from "@/components/admin/job-bits";
 import { cell, cellChild, Button, Field, NumberInput, PageHeader, PhoneInput, Section, Select, Skeleton, TextArea } from "@/components/admin/ui";
-import { onlyDigits } from "@/lib/admin/proposals";
+import { dailyDetail, onlyDigits, withDailyHours } from "@/lib/admin/proposals";
 import { DEFAULT_SETTINGS, useSettings } from "@/lib/admin/settings";
 import { repo, useSaving } from "@/lib/admin/store";
 import type { ItemPreset, Settings } from "@/lib/admin/types";
@@ -180,7 +180,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
                 </Select>
                 <MoneyInput value={x.unitPrice} onChange={(v) => updatePreset(n, { unitPrice: v })} label="Valor padrão" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
               </div>
-              <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={x.detail} onChange={(e) => updatePreset(n, { detail: e.target.value })} placeholder="Detalhe (ex.: Diária de até 12h)" aria-label="Detalhe do item" />
+              <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={x.detail} onChange={(e) => updatePreset(n, { detail: e.target.value })} placeholder={`Detalhe (ex.: ${dailyDetail(s.costs.dailyHours)})`} aria-label="Detalhe do item" />
             </li>
           ))}
         </ul>
@@ -199,7 +199,13 @@ function SettingsForm({ initial }: { initial: Settings }) {
             <NumberInput
               value={s.costs.dailyHours}
               onChange={(v) => {
-                setS((prev) => ({ ...prev, costs: { ...prev.costs, dailyHours: v ?? 10 } }));
+                const hours = v ?? 10;
+                // Catálogo com "Diária de até Xh" acompanha a mudança
+                setS((prev) => ({
+                  ...prev,
+                  costs: { ...prev.costs, dailyHours: hours },
+                  proposal: { ...prev.proposal, presets: prev.proposal.presets.map((x) => ({ ...x, detail: withDailyHours(x.detail, hours) })) },
+                }));
                 setSaved(false);
               }}
               fallback={10}

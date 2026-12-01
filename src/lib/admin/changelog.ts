@@ -3,6 +3,12 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01c",
+    date: "2026-12-01",
+    title: "Diária com as horas certas",
+    items: ["Catálogo de itens, itens do serviço e pedidos do site: \"Diária de até Xh\" segue as horas da diária em Configurações (antes vinha 12h fixo), também em inglês."],
+  },
+  {
     id: "2026-12-01b",
     date: "2026-12-01",
     title: "Pendências, meta de margem, cronograma e relatório",

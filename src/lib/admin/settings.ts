@@ -2,7 +2,7 @@
 
 import { localContent } from "@/data/content";
 
-import { DEFAULT_PAYMENT, DEFAULT_TERMS, ITEM_PRESETS, UNITS } from "./proposals";
+import { DEFAULT_DAILY_HOURS, DEFAULT_PAYMENT, DEFAULT_TERMS, ITEM_PRESETS, UNITS, withDailyHours } from "./proposals";
 import { useTable } from "./store";
 import type { Settings } from "./types";
 
@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   costs: {
     categories: ["Combustível", "Pedágio", "Alimentação", "Motorista", "Comissão", "Aluguel Veículo", "Transporte", "Amenidades", "Outros"],
     fixed: [],
-    dailyHours: 10,
+    dailyHours: DEFAULT_DAILY_HOURS,
     paymentDays: 15,
     targetMargin: 0.19,
   },
@@ -38,16 +38,19 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 // Linha salva + padrões (a coluna jsonb pode vir vazia ou sem algum campo)
-const merge = (row: Settings | undefined): Settings =>
-  row
-    ? {
-        ...row,
-        company: { ...DEFAULT_SETTINGS.company, ...(row.company || {}) },
-        proposal: { ...DEFAULT_SETTINGS.proposal, ...(row.proposal || {}) },
-        costs: { ...DEFAULT_SETTINGS.costs, ...(row.costs || {}) },
-        finance: { ...DEFAULT_SETTINGS.finance, ...(row.finance || {}) },
-      }
-    : DEFAULT_SETTINGS;
+function merge(row: Settings | undefined): Settings {
+  if (!row) return DEFAULT_SETTINGS;
+  const costs = { ...DEFAULT_SETTINGS.costs, ...(row.costs || {}) };
+  const proposal = { ...DEFAULT_SETTINGS.proposal, ...(row.proposal || {}) };
+  return {
+    ...row,
+    company: { ...DEFAULT_SETTINGS.company, ...(row.company || {}) },
+    // "Diária de até Xh" do catálogo segue as horas da diária
+    proposal: { ...proposal, presets: proposal.presets.map((x) => ({ ...x, detail: withDailyHours(x.detail, costs.dailyHours) })) },
+    costs,
+    finance: { ...DEFAULT_SETTINGS.finance, ...(row.finance || {}) },
+  };
+}
 
 export function useSettings(): { settings: Settings; loading: boolean } {
   const { rows, loading } = useTable("settings");

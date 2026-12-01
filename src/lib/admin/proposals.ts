@@ -20,14 +20,23 @@ export const DEFAULT_PAYMENT = [
   "Forma de pagamento: PIX ou transferência bancária.",
 ].join("\n");
 
+// Horas da diária enquanto Configurações › Custos não define outra
+export const DEFAULT_DAILY_HOURS = 10;
+const hoursLabel = (hours: number) => `${hours.toLocaleString("pt-BR")}h`;
+// "Diária de até 10h": o número sai das horas da diária
+export const dailyDetail = (hours: number) => `Diária de até ${hoursLabel(hours)}`;
+// Detalhe padrão salvo com outro número (ex.: catálogo antigo com 12h) passa a seguir as horas atuais
+export const withDailyHours = (detail: string, hours: number) => (/^Diária de até \d+(,\d+)?h$/.test(detail) ? dailyDetail(hours) : detail);
+
 // Catálogo rápido padrão (editável em Configurações): preenche descrição, detalhe e unidade; valor 0 = definir na proposta
+const DAILY_DETAIL = dailyDetail(DEFAULT_DAILY_HOURS);
 export const ITEM_PRESETS: ItemPreset[] = [
-  { description: "Agente mono desarmado", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
-  { description: "Agente mono armado", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
-  { description: "Agente bilíngue desarmado", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
-  { description: "Agente bilíngue armado", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
-  { description: "Motorista mono", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
-  { description: "Motorista bilíngue", detail: "Diária de até 12h", unit: "diária", unitPrice: 0 },
+  { description: "Agente mono desarmado", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
+  { description: "Agente mono armado", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
+  { description: "Agente bilíngue desarmado", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
+  { description: "Agente bilíngue armado", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
+  { description: "Motorista mono", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
+  { description: "Motorista bilíngue", detail: DAILY_DETAIL, unit: "diária", unitPrice: 0 },
   { description: "Transfer mono", detail: "Deslocamento ponto a ponto, com motorista", unit: "transfer", unitPrice: 0 },
   { description: "Transfer bilíngue", detail: "Deslocamento ponto a ponto, com motorista", unit: "transfer", unitPrice: 0 },
 ];
@@ -90,18 +99,18 @@ const SCOPE_TRANSFER = "Transfer executivo";
 const SCOPE_GUARD = "Agente de proteção";
 
 // Itens que saem do escopo; o valor unitário fica com o Gabriel
-export function scopeItems(p: Proposal): Omit<ProposalItem, "id" | "unitPrice">[] {
+export function scopeItems(p: Proposal, hours: number): Omit<ProposalItem, "id" | "unitPrice">[] {
   if (!p.nature) return [];
   const days = Math.max(1, scopeDays(p));
   const cars = Math.max(1, p.vehicleIds.length);
   const items: Omit<ProposalItem, "id" | "unitPrice">[] =
     p.nature === "daily"
-      ? [{ description: SCOPE_VEHICLE_DAILY, detail: `${plural(cars, "veículo", "veículos")} · ${plural(days, "diária", "diárias")} de até 10h`, qty: cars * days, unit: "diária" }]
+      ? [{ description: SCOPE_VEHICLE_DAILY, detail: `${plural(cars, "veículo", "veículos")} · ${plural(days, "diária", "diárias")} de até ${hoursLabel(hours)}`, qty: cars * days, unit: "diária" }]
       : [{ description: SCOPE_TRANSFER, detail: "Deslocamento ponto a ponto, com motorista", qty: cars * days, unit: "transfer" }];
   if (p.guards > 0)
     items.push({
       description: SCOPE_GUARD,
-      detail: p.nature === "daily" ? `${plural(p.guards, "agente", "agentes")} · ${plural(days, "diária", "diárias")} de até 12h` : `${plural(p.guards, "agente", "agentes")} acompanhando o transfer`,
+      detail: p.nature === "daily" ? `${plural(p.guards, "agente", "agentes")} · ${plural(days, "diária", "diárias")} de até ${hoursLabel(hours)}` : `${plural(p.guards, "agente", "agentes")} acompanhando o transfer`,
       qty: p.guards * days,
       unit: p.nature === "daily" ? "diária" : "transfer",
     });
@@ -109,9 +118,9 @@ export function scopeItems(p: Proposal): Omit<ProposalItem, "id" | "unitPrice">[
 }
 
 // Refaz as linhas do escopo mantendo os valores já digitados; itens manuais ficam intactos
-export function mergeScopeItems(p: Proposal, newId: () => string): ProposalItem[] {
+export function mergeScopeItems(p: Proposal, newId: () => string, hours: number): ProposalItem[] {
   const scopeNames = [SCOPE_VEHICLE_DAILY, SCOPE_TRANSFER, SCOPE_GUARD];
-  const generated = scopeItems(p).map((g) => {
+  const generated = scopeItems(p, hours).map((g) => {
     const old = p.items.find((i) => i.description === g.description);
     return { ...g, id: old?.id ?? newId(), unitPrice: old?.unitPrice ?? 0 };
   });
@@ -272,7 +281,7 @@ export function proposalText(p: Proposal, client: Client | null, company: Settin
 }
 
 // Pedido de /solicitar → proposta com tudo que o cliente informou; o Gabriel só coloca os valores
-export function proposalFromRequest(req: SiteRequest, id: string, existing: Proposal[], defaults: Settings["proposal"]): Proposal {
+export function proposalFromRequest(req: SiteRequest, id: string, existing: Proposal[], defaults: Settings["proposal"], hours: number): Proposal {
   const { order, message } = req.payload;
   const base = blankProposal(id, existing, defaults);
   const bilingual = (pref: Order["agentLanguage"]) => pref.choice !== "pt";
@@ -297,8 +306,8 @@ export function proposalFromRequest(req: SiteRequest, id: string, existing: Prop
     ...Object.entries(order.vehicles)
       .filter(([, n]) => n > 0)
       .map(([categoryId, n]) => line(`${vehicleCategoryName(categoryId)} com motorista`, n * days)),
-    ...(order.guardsArmed > 0 ? [line(`Agente ${tongue} armado`, order.guardsArmed * days, "Diária de até 12h")] : []),
-    ...(order.guardsUnarmed > 0 ? [line(`Agente ${tongue} desarmado`, order.guardsUnarmed * days, "Diária de até 12h")] : []),
+    ...(order.guardsArmed > 0 ? [line(`Agente ${tongue} armado`, order.guardsArmed * days, dailyDetail(hours))] : []),
+    ...(order.guardsUnarmed > 0 ? [line(`Agente ${tongue} desarmado`, order.guardsUnarmed * days, dailyDetail(hours))] : []),
   ];
   return {
     ...base,

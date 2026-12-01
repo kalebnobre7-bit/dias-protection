@@ -90,7 +90,7 @@ export default function ProposalsPage() {
   const newRequests = requests.filter((r) => r.status === "new").sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const fromRequest = (r: SiteRequest) => {
     setSource(r);
-    setEditing(proposalFromRequest(r, newId(), rows, settings.proposal));
+    setEditing(proposalFromRequest(r, newId(), rows, settings.proposal, settings.costs.dailyHours));
   };
   const archive = (r: SiteRequest) => repo.upsert("siteRequests", { ...r, status: "archived" }).catch(() => window.alert("Não foi possível arquivar."));
   const [filter, setFilter] = useState<Filter>("all");
@@ -647,10 +647,10 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
           }
         >
           {/* Com planilha de preço, os itens vêm dela; gerar pelo escopo criaria itens zerados repetidos */}
-          {scopeItems(p).length > 0 && !p.pricing && (
+          {scopeItems(p, settings.costs.dailyHours).length > 0 && !p.pricing && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
               <span className="text-[0.875rem] text-muted">Serviço: {scopeSummary(p)}</span>
-              <Button variant="secondary" className="!min-h-9 !px-3" onClick={() => set("items", mergeScopeItems(p, newId))}>
+              <Button variant="secondary" className="!min-h-9 !px-3" onClick={() => set("items", mergeScopeItems(p, newId, settings.costs.dailyHours))}>
                 <IconMagic className="size-4" /> {p.items.length ? "Refazer itens do serviço" : "Gerar itens do serviço"}
               </Button>
             </div>
@@ -691,7 +691,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                     <MoneyInput value={i.unitPrice} onChange={(v) => updateItem(i.id, { unitPrice: v })} label="Valor unitário" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
                     <span className="num ml-auto w-24 shrink-0 text-right text-sm font-medium">{brl.format(itemTotal(i))}</span>
                   </div>
-                  <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={i.detail} onChange={(e) => updateItem(i.id, { detail: e.target.value })} placeholder="Detalhe (ex.: 2 agentes · até 12h)" aria-label="Detalhe do item" />
+                  <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={i.detail} onChange={(e) => updateItem(i.id, { detail: e.target.value })} placeholder={`Detalhe (ex.: 2 agentes · até ${settings.costs.dailyHours}h)`} aria-label="Detalhe do item" />
                 </li>
               ))}
             </ul>
