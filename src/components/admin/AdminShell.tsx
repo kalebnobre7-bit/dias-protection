@@ -4,10 +4,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, ExternalLink as IconExternal, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, LogOut as IconLogout, Menu as IconMenu, PanelLeftClose as IconCollapse, PanelLeftOpen as IconExpand, Settings as IconSettings, ShieldCheck as IconAgents, Sparkles as IconNews, Users as IconClients } from "lucide-react";
+import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, Menu as IconMenu, PanelLeftClose as IconCollapse, PanelLeftOpen as IconExpand, Settings as IconSettings, ShieldCheck as IconAgents, Sparkles as IconNews, Users as IconClients } from "lucide-react";
 
 import { Emblem } from "@/components/brand/Logo";
-import { signOut, useSession } from "@/lib/admin/auth";
+import { useSession } from "@/lib/admin/auth";
 import { changelogUnseen } from "@/lib/admin/changelog";
 import { DEMO, demoReset, useDemoChanges } from "@/lib/admin/store";
 
@@ -96,11 +96,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (session !== "in") return <div className="min-h-dvh bg-ink" />;
 
-  const logout = async () => {
-    await signOut();
-    router.replace("/admin/login");
-  };
-
   // desktop: barra fixa do computador (pode recolher); fora dela é a gaveta do celular, sempre aberta
   const sidebar = (desktop: boolean) => {
     const mini = desktop && collapsed;
@@ -144,23 +139,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <IconNews className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Novidades</span>
           {news && <span className={`size-2 rounded-full bg-accent ${mini ? "absolute right-2 top-2" : "ml-auto"}`} aria-label="Há novidades" />}
         </Link>
-        <a
-          href={`${process.env.NEXT_PUBLIC_BASE_PATH}/pt`}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={mini ? "Ver site" : undefined}
-          className={`${item} text-muted transition-colors hover:bg-white/4 hover:text-text`}
-        >
-          <IconExternal className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Ver site</span>
-        </a>
-        <button
-          type="button"
-          onClick={logout}
-          title={mini ? "Sair" : undefined}
-          className={`${item} w-full text-muted transition-colors hover:bg-white/4 hover:text-text`}
-        >
-          <IconLogout className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Sair</span>
-        </button>
         {desktop && (
           <button
             type="button"
