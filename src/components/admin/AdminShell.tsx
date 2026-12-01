@@ -9,6 +9,7 @@ import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCal
 import { Emblem } from "@/components/brand/Logo";
 import { signOut, useSession } from "@/lib/admin/auth";
 import { changelogUnseen } from "@/lib/admin/changelog";
+import { DEMO, demoReset, useDemoChanges } from "@/lib/admin/store";
 
 
 const nav = [
@@ -225,7 +226,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <main className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-16 pt-5 md:px-8 md:pt-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-16 pt-5 md:px-8 md:pt-8">
+        {DEMO && <DemoBar />}
+        {children}
+      </main>
 
       {(failure || loadFailed) && (
         <div role="alert" className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-xl border border-line bg-ink-2 py-2 pl-4 pr-2 text-sm shadow-lg">
@@ -243,6 +247,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             Fechar
           </button>
         </div>
+      )}
+    </div>
+  );
+}
+
+// Só em desenvolvimento: lembra que nada vai para o banco e permite descartar o que foi mexido
+function DemoBar() {
+  const changes = useDemoChanges();
+  return (
+    <div className="mb-4 flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 py-1 pl-3 pr-1 text-sm text-amber-200">
+      <span className="flex-1">
+        <strong className="font-semibold">Modo demo</strong> · nada vai para o banco{changes > 0 && ` · ${changes} alteraç${changes === 1 ? "ão" : "ões"}`}
+      </span>
+      {changes > 0 && (
+        <button type="button" onClick={demoReset} className="min-h-9 rounded-md px-3 font-medium hover:bg-amber-400/15">
+          Descartar
+        </button>
       )}
     </div>
   );

@@ -2,6 +2,8 @@
 
 import { getBrowserClient } from "@/lib/supabase";
 
+import { DEMO } from "./store";
+
 // Fotos públicas (agentes e veículos) vão para o bucket `photos` do Supabase Storage.
 // A CNH não passa por aqui: fica na tabela agents, que o site nunca lê.
 
@@ -18,6 +20,8 @@ async function toJpeg(file: File, max: number): Promise<Blob> {
 }
 
 export async function uploadPhoto(file: File, folder: "agents" | "vehicles", max = 1000): Promise<string> {
+  // Demo: a foto fica só nesta aba, sem subir para o Storage
+  if (DEMO) return URL.createObjectURL(await toJpeg(file, max));
   const sb = getBrowserClient();
   const path = `${folder}/${crypto.randomUUID()}.jpg`;
   const { error } = await sb.storage.from("photos").upload(path, await toJpeg(file, max), { contentType: "image/jpeg", cacheControl: "31536000" });

@@ -175,17 +175,92 @@ export function useSaving(): boolean {
   return busy;
 }
 
+// Modo demo (só em desenvolvimento): lê o Supabase de produção, mas toda gravação fica só nesta aba
+// do navegador (sessionStorage). Para gravar de verdade em dev: NEXT_PUBLIC_ADMIN_DEMO=0
+export const DEMO = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_ADMIN_DEMO !== "0";
+const DEMO_KEY = "dias.demo";
+type Overlay = Partial<Record<TableName, { rows: Record<string, { id: string }>; gone: string[] }>>;
+let overlay: Overlay | null = null;
+
+function demo(): Overlay {
+  if (!overlay) {
+    try {
+      overlay = JSON.parse(sessionStorage.getItem(DEMO_KEY) ?? "{}") as Overlay;
+    } catch {
+      overlay = {};
+    }
+  }
+  return overlay;
+}
+function demoSave() {
+  try {
+    sessionStorage.setItem(DEMO_KEY, JSON.stringify(demo()));
+  } catch {
+    // sem armazenamento: vale só até recarregar
+  }
+}
+function demoPut(table: TableName, rows: { id: string }[]) {
+  const t = (demo()[table] ??= { rows: {}, gone: [] });
+  for (const r of rows) t.rows[r.id] = structuredClone(r);
+  t.gone = t.gone.filter((id) => !rows.some((r) => r.id === id));
+  demoSave();
+}
+function demoDrop(table: TableName, ids: string[]) {
+  const t = (demo()[table] ??= { rows: {}, gone: [] });
+  for (const id of ids) delete t.rows[id];
+  t.gone = [...new Set([...t.gone, ...ids])];
+  demoSave();
+}
+function demoApply<T extends TableName>(table: T, list: Tables[T][]): Tables[T][] {
+  const t = demo()[table];
+  if (!t) return list;
+  const gone = new Set(t.gone);
+  const seen = new Set<string>();
+  const out = list
+    .filter((r) => !gone.has(r.id))
+    .map((r) => {
+      seen.add(r.id);
+      return (t.rows[r.id] as Tables[T] | undefined) ?? r;
+    });
+  return [...out, ...Object.values(t.rows).filter((r) => !seen.has(r.id) && !gone.has(r.id)) as Tables[T][]];
+}
+
+// Quantas alterações a demo tem guardadas (atualiza a cada gravação) e como descartá-las
+export function useDemoChanges(): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const read = () => setCount(Object.values(demo()).reduce((n, t) => n + Object.keys(t.rows).length + t.gone.length, 0));
+    read();
+    listeners.add(read);
+    return () => {
+      listeners.delete(read);
+    };
+  }, []);
+  return count;
+}
+export function demoReset() {
+  overlay = {};
+  demoSave();
+  notify();
+}
+
 export const repo = {
   async list<T extends TableName>(table: T): Promise<Tables[T][]> {
     const rows = await check(
       table,
       getBrowserClient().from(dbTable(table)).select(SELECT[table] ?? "*").order("created_at", { ascending: true }),
     );
-    return (rows as unknown as Row[]).map((r) => parse(table, r));
+    const list = (rows as unknown as Row[]).map((r) => parse(table, r));
+    return DEMO ? demoApply(table, list) : list;
   },
 
   upsert<T extends TableName>(table: T, row: Tables[T]): Promise<Tables[T]> {
     return tracked(async () => {
+      if (DEMO) {
+        demoPut(table, [row]);
+        notify();
+        return row;
+      }
       await check(table, getBrowserClient().from(dbTable(table)).upsert(toRow(table, row)));
       if (table === "jobs" || table === "proposals") await syncChildren(table, row as Job | Proposal);
       notify();
@@ -195,6 +270,11 @@ export const repo = {
 
   remove(table: TableName, id: string): Promise<void> {
     return tracked(async () => {
+      if (DEMO) {
+        demoDrop(table, [id]);
+        notify();
+        return;
+      }
       await check(table, getBrowserClient().from(dbTable(table)).delete().eq("id", id));
       notify();
     });
@@ -203,6 +283,12 @@ export const repo = {
   // Categoria de custo renomeada em Configurações: leva junto os custos já lançados
   renameCostCategory(from: string, to: string): Promise<void> {
     return tracked(async () => {
+      if (DEMO) {
+        const costs = await repo.list("jobCosts");
+        demoPut("jobCosts", costs.filter((c) => c.category === from).map((c) => ({ ...c, category: to })));
+        notify();
+        return;
+      }
       await check("jobCosts", getBrowserClient().from("job_costs").update({ category: to }).eq("category", from));
       notify();
     });
@@ -211,6 +297,13 @@ export const repo = {
   // Troca a lista de custos de um serviço de uma vez (salvar do formulário)
   replaceJobCosts(jobId: string, costs: Tables["jobCosts"][]): Promise<void> {
     return tracked(async () => {
+      if (DEMO) {
+        const old = (await repo.list("jobCosts")).filter((c) => c.jobId === jobId && !costs.some((n) => n.id === c.id));
+        demoDrop("jobCosts", old.map((c) => c.id));
+        demoPut("jobCosts", costs);
+        notify();
+        return;
+      }
       const sb = getBrowserClient();
       await check("jobCosts", sb.from("job_costs").delete().eq("job_id", jobId));
       if (costs.length) await check("jobCosts", sb.from("job_costs").insert(costs.map((c) => toRow("jobCosts", c))));
