@@ -3,6 +3,15 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01e",
+    date: "2026-12-01",
+    title: "Análise de risco e documentos no celular",
+    items: [
+      "Proposta › aba Risco: ameaças com probabilidade × impacto (nível calculado), locais, rotas principal e alternativa, medidas e emergência. Vira um documento A4 confidencial com matriz de risco e equipe, em PT/EN. É interna: não vai no link do cliente.",
+      "Documentos (proposta, link do cliente, currículo, relatório, risco): no celular a marca encolhe e a tabela de valores mostra quantidade e unitário embaixo da descrição, sem cortar o total.",
+    ],
+  },
+  {
     id: "2026-12-01d",
     date: "2026-12-01",
     title: "Mapa de calor do site",

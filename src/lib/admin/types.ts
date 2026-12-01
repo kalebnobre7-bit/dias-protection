@@ -186,6 +186,22 @@ export type ProposalItem = {
 // Linha do cronograma da proposta (data e horário opcionais)
 export type ScheduleItem = { id: string; date: string; time: string; activity: string }; // "YYYY-MM-DD", "HH:mm"
 
+// Análise de risco da proposta (interna: só vai para o documento A4 do painel)
+export type RiskLevel = "low" | "medium" | "high" | "critical";
+export type RiskScore = 1 | 2 | 3; // baixa, média, alta
+export type RiskThreat = { id: string; threat: string; likelihood: RiskScore; impact: RiskScore; measures: string };
+export type RiskPlace = { id: string; name: string; level: RiskLevel; notes: string };
+export type RiskRoute = { id: string; from: string; to: string; alternative: boolean; level: RiskLevel; notes: string };
+export type Risk = {
+  level: RiskLevel; // nível geral da operação
+  summary: string;
+  threats: RiskThreat[];
+  places: RiskPlace[];
+  routes: RiskRoute[];
+  measures: string; // protocolos gerais, um por linha
+  emergency: string; // hospitais, delegacias, contatos de emergência, um por linha
+};
+
 // Proposta comercial / orçamento. Vira documento A4 em /admin/propostas/documento?id=…
 export type Proposal = {
   id: string;
@@ -216,6 +232,7 @@ export type Proposal = {
   videoUrl: string; // vídeo institucional ou do serviço (YouTube, Drive…), "" sem vídeo
   notes: string; // internas, não vão para o documento
   pricing: Pricing | null; // calculadora de preço, interna
+  risk: Risk | null; // análise de risco, interna (documento em /admin/propostas/risco?id=…)
   acceptedName: string; // nome digitado pelo cliente ao aceitar pelo link ("" se não aceitou por lá)
   acceptedAt: string; // "" se não aceitou pelo link
   createdAt: string;

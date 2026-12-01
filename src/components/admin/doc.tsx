@@ -28,7 +28,8 @@ export function DocSheet({ children, className = "" }: { children: React.ReactNo
     <article
       className={`doc-sheet mx-auto w-full max-w-[210mm] bg-white text-[#141922] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] print:max-w-none print:shadow-none ${className}`}
     >
-      <div className="px-[14mm] py-[14mm] md:px-[18mm] md:py-[16mm]">{children}</div>
+      {/* Celular: margem menor para sobrar largura; a partir de sm (inclui o A4 impresso) segue 14mm */}
+      <div className="px-5 py-8 sm:px-[14mm] sm:py-[14mm] md:px-[18mm] md:py-[16mm]">{children}</div>
     </article>
   );
 }
@@ -40,12 +41,13 @@ export function DocLabel({ children, className = "" }: { children: React.ReactNo
 // Cabeçalho com a marca e o tipo de documento à direita
 export function DocBrandHeader({ kind, children }: { kind: string; children?: React.ReactNode }) {
   return (
-    <header className="flex items-start justify-between gap-6 border-b border-[#141922]/15 pb-6">
+    <header className="flex flex-col gap-4 border-b border-[#141922]/15 pb-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      {/* No celular a marca encolhe e o tipo do documento desce; no A4 impresso fica lado a lado */}
       <div className="flex items-center gap-3 text-[#141922]">
-        <Emblem className="h-24" />
-        <Wordmark className="h-[5.25rem]" />
+        <Emblem className="h-16 sm:h-24" />
+        <Wordmark className="h-14 sm:h-[5.25rem]" />
       </div>
-      <div className="text-right">
+      <div className="sm:text-right">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#141922]/55">{kind}</p>
         {children}
       </div>

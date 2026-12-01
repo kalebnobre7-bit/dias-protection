@@ -177,6 +177,7 @@ export function blankProposal(id: string, existing: Proposal[], defaults: Settin
     videoUrl: "",
     notes: "",
     pricing: null,
+    risk: null,
     acceptedName: "",
     acceptedAt: "",
     createdAt: today.toISOString(),

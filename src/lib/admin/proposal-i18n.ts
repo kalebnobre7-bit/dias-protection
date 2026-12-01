@@ -1,6 +1,7 @@
 import { proposalServiceName } from "./catalog";
 import { formatDate } from "./labels";
 import { daysText, DEFAULT_PAYMENT, DEFAULT_TERMS, periodText, scopeSummary } from "./proposals";
+import { riskTexts } from "./risk";
 import type { Proposal } from "./types";
 
 // Documento da proposta em português ou inglês
@@ -166,6 +167,7 @@ export function textsToTranslate(p: Proposal): string[] {
     ...p.schedule.map((s) => s.activity),
     ...p.paymentTerms.split("\n"),
     ...p.terms.split("\n"),
+    ...riskTexts(p.risk),
   ].map((t) => t.trim());
   return [...new Set(texts)].filter((t) => t && docText(t, "en") === t);
 }

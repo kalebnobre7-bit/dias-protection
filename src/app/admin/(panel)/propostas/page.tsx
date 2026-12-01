@@ -8,6 +8,7 @@ import { DateRangePicker } from "@/components/admin/DateRangePicker";
 import { FreelanceForm } from "@/components/admin/FreelanceForm";
 import { ClientPreferences, MoneyInput, NumberTile } from "@/components/admin/job-bits";
 import { PricingCalculator } from "@/components/admin/PricingCalculator";
+import { RiskEditor } from "@/components/admin/RiskEditor";
 import { ShareLinks } from "@/components/admin/ShareLinks";
 import {
   Avatar,
@@ -39,6 +40,7 @@ import { available, brl, byRank, formatDate, proposalStatusLabel, proposalStatus
 import { currentMonth, taxSuggestion } from "@/lib/admin/finance";
 import { blankPricing, CALC_PRICING_KEY, normalizePricing, pricingJobCosts, syncPricingItems } from "@/lib/admin/pricing";
 import { textsToTranslate } from "@/lib/admin/proposal-i18n";
+import { blankRisk } from "@/lib/admin/risk";
 import {
   blankProposal,
   daysText,
@@ -276,7 +278,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [preset, setPreset] = useState("");
-  const [tab, setTab] = useState<"proposal" | "price" | "team" | "vehicles" | "english">("proposal");
+  const [tab, setTab] = useState<"proposal" | "price" | "team" | "vehicles" | "risk" | "english">("proposal");
   const { rows: agents } = useTable("agents");
   const { rows: vehicles } = useTable("vehicles");
   const { rows: jobs } = useTable("jobs");
@@ -387,6 +389,12 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
       window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/documento?id=${saved.id}${closed ? "&modo=fechado" : ""}`, "_blank", "noopener");
   };
 
+  // Salva e abre a análise de risco (documento A4 interno)
+  const openRisk = async () => {
+    const saved = await persist();
+    if (saved) window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/risco?id=${saved.id}`, "_blank", "noopener");
+  };
+
   // Salva como "Enviada" e abre o WhatsApp do cliente com o resumo
   const sendWhatsApp = async () => {
     const saved = await persist({ status: p.status === "draft" ? "sent" : p.status });
@@ -461,6 +469,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
           { value: "price", label: "Preço" },
           { value: "team", label: `Equipe${p.agentIds.length ? ` · ${p.agentIds.length}` : ""}` },
           { value: "vehicles", label: `Veículos${p.vehicleIds.length ? ` · ${p.vehicleIds.length}` : ""}` },
+          { value: "risk", label: "Risco" },
           { value: "english", label: "Inglês" },
         ]}
       />
@@ -755,6 +764,27 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
         )}
         </>
       )}
+
+      {tab === "risk" &&
+        (p.risk ? (
+          <>
+            <RiskEditor value={p.risk} onChange={(v) => set("risk", v)} />
+            <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+              <Button onClick={openRisk}>
+                <IconDoc className="size-4" /> Abrir análise de risco
+              </Button>
+              <Button variant="secondary" onClick={() => set("risk", null)}>
+                Remover análise
+              </Button>
+            </div>
+          </>
+        ) : (
+          <EmptyState
+            title="Análise de risco"
+            text="Ameaças, locais, rotas, níveis de risco e medidas, num documento A4 em PT/EN com a equipe da proposta. Interno: não vai no link do cliente."
+            action={<Button onClick={() => set("risk", blankRisk())}>Montar análise</Button>}
+          />
+        ))}
 
       {tab === "english" && (
         <div className="space-y-4">

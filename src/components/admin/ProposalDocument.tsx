@@ -21,6 +21,18 @@ function Signature({ name }: { name: string }) {
   );
 }
 
+// Rótulo das linhas de total: ocupa 3 colunas no A4 e 1 no celular (onde Qtd. e Unitário somem)
+function LabelCell({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <>
+      <td colSpan={3} className={`hidden sm:table-cell ${className}`}>
+        {children}
+      </td>
+      <td className={`sm:hidden ${className}`}>{children}</td>
+    </>
+  );
+}
+
 // Folha A4 da proposta, usada no painel (/admin/propostas/documento) e no link do cliente (/proposta).
 // categories: categoria de cada item (id → categoria) vinda da planilha; null = proposta sem planilha.
 // acceptance: substitui a assinatura do cliente (o formulário de aceite no link).
@@ -222,8 +234,8 @@ export function ProposalDocument({
           <thead>
             <tr className="border-b border-[#141922]/25 text-left text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#141922]/55">
               <th className="py-2 pr-3 font-semibold">{t.description}</th>
-              <th className="num w-24 py-2 pr-3 text-right font-semibold">{t.qty}</th>
-              <th className="num w-28 py-2 pr-3 text-right font-semibold">{t.unitPrice}</th>
+              <th className="num hidden w-24 py-2 pr-3 text-right font-semibold sm:table-cell">{t.qty}</th>
+              <th className="num hidden w-28 py-2 pr-3 text-right font-semibold sm:table-cell">{t.unitPrice}</th>
               <th className="num w-28 py-2 text-right font-semibold">{t.total}</th>
             </tr>
           </thead>
@@ -241,19 +253,24 @@ export function ProposalDocument({
                   <td className="py-3 pr-3">
                     <span className="block font-medium">{docText(i.description, lang, p.en)}</span>
                     {i.detail && <span className="block text-[0.8125rem] text-[#141922]/60">{docText(i.detail, lang, p.en)}</span>}
+                    {/* Celular: quantidade e unitário embaixo da descrição */}
+                    <span className="num mt-0.5 block text-[0.8125rem] text-[#141922]/60 sm:hidden">
+                      {i.qty} {docText(i.unit, lang)}
+                      {lang === "en" && i.qty !== 1 ? "s" : ""} × {brl.format(i.unitPrice)}
+                    </span>
                   </td>
-                  <td className="num whitespace-nowrap py-3 pr-3 text-right">
+                  <td className="num hidden whitespace-nowrap py-3 pr-3 text-right sm:table-cell">
                     {i.qty} <span className="text-[#141922]/55">{docText(i.unit, lang)}{lang === "en" && i.qty !== 1 ? "s" : ""}</span>
                   </td>
-                  <td className="num py-3 pr-3 text-right">{brl.format(i.unitPrice)}</td>
+                  <td className="num hidden py-3 pr-3 text-right sm:table-cell">{brl.format(i.unitPrice)}</td>
                   <td className="num py-3 text-right font-medium">{brl.format(itemTotal(i))}</td>
                 </tr>
               ))}
               {grouped && (
                 <tr className="border-b border-[#141922]/25">
-                  <td colSpan={3} className="num py-2.5 pr-3 text-right text-[0.8125rem] text-[#141922]/65">
+                  <LabelCell className="num py-2.5 pr-3 text-right text-[0.8125rem] text-[#141922]/65">
                     {t.total} {docText(g.category, lang).toLowerCase()}
-                  </td>
+                  </LabelCell>
                   <td className="num py-2.5 text-right font-semibold">{brl.format(g.items.reduce((sum, i) => sum + itemTotal(i), 0))}</td>
                 </tr>
               )}
@@ -263,23 +280,17 @@ export function ProposalDocument({
             {totals.discount > 0 && (
               <>
                 <tr className="text-[#141922]/65">
-                  <td colSpan={3} className="num pr-4 pt-3 text-right">
-                    {t.subtotal}
-                  </td>
+                  <LabelCell className="num pr-4 pt-3 text-right">{t.subtotal}</LabelCell>
                   <td className="num pt-3 text-right">{brl.format(totals.subtotal)}</td>
                 </tr>
                 <tr className="text-[#141922]/65">
-                  <td colSpan={3} className="num pr-4 pt-1 text-right">
-                    {t.discount}
-                  </td>
+                  <LabelCell className="num pr-4 pt-1 text-right">{t.discount}</LabelCell>
                   <td className="num pt-1 text-right">− {brl.format(totals.discount)}</td>
                 </tr>
               </>
             )}
             <tr>
-              <td colSpan={3} className="pr-4 pt-4 text-right text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#141922]/55">
-                {t.total}
-              </td>
+              <LabelCell className="pr-4 pt-4 text-right text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#141922]/55">{t.total}</LabelCell>
               <td className="pt-3 text-right">
                 <span className="num inline-block whitespace-nowrap rounded-lg bg-[#141922] px-4 py-2 text-[1.375rem] font-semibold tracking-[-0.02em] text-white">
                   {brl.format(totals.total)}

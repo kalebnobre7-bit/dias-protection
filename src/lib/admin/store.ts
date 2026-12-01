@@ -27,7 +27,7 @@ const camel = (k: string) => k.replace(/_([a-z])/g, (_, c: string) => c.toUpperC
 const NULLABLE = new Set([
   "photoUrl", "cnhUrl", "yearsExperience", "categoryId", "partnerId", "clientId",
   "serviceTypeId", "language", "jobId", "agentId", "capacity", "year", "pricing", "proposalId", "rating", "vehicleId",
-  "overall", "recommend",
+  "overall", "recommend", "risk",
 ]);
 // Colunas de data/hora que não aceitam "" (vão como null)
 const OPTIONAL_DATES = new Set(["endsAt", "paidAt", "dueDate", "lastViewAt", "acceptedAt", "answeredAt"]);

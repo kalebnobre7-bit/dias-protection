@@ -96,6 +96,7 @@ function parse(data: Raw): Share {
     videoUrl: str(p.videoUrl),
     notes: "",
     pricing: null,
+    risk: null, // interna: proposal_share não devolve
     acceptedName: str(p.acceptedName),
     acceptedAt: str(p.acceptedAt),
     createdAt: "",
