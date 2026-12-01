@@ -225,6 +225,21 @@ function SettingsForm({ initial }: { initial: Settings }) {
               label="Prazo para pagar a equipe"
             />
           </Field>
+          <Field label="Meta de margem líquida" hint="Abaixo disso a calculadora, a proposta e o serviço avisam">
+            <NumberInput
+              value={Math.round(s.costs.targetMargin * 1000) / 10}
+              onChange={(v) => {
+                setS((prev) => ({ ...prev, costs: { ...prev.costs, targetMargin: (v ?? 19) / 100 } }));
+                setSaved(false);
+              }}
+              fallback={19}
+              max={100}
+              decimal
+              digits={4}
+              suffix="%"
+              label="Meta de margem líquida"
+            />
+          </Field>
         </div>
       </Section>
 

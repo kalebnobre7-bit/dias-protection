@@ -92,6 +92,8 @@ function parse(data: Raw): Share {
     discount: num(p.discount),
     paymentTerms: str(p.paymentTerms),
     terms: str(p.terms),
+    schedule: list(p.schedule).map((x) => ({ id: str(x.id), date: str(x.date), time: str(x.time), activity: str(x.activity) })),
+    videoUrl: str(p.videoUrl),
     notes: "",
     pricing: null,
     acceptedName: str(p.acceptedName),

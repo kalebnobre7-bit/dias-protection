@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
     fixed: [],
     dailyHours: 10,
     paymentDays: 15,
+    targetMargin: 0.19,
   },
   finance: { cashOpening: 0, cashDate: "", notes: {} },
   createdAt: "",

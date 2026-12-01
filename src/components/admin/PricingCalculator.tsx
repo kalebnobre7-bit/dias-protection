@@ -7,6 +7,7 @@ import { MoneyInput } from "@/components/admin/job-bits";
 import { cell, cellChild, Field, NumberInput, Section, Select } from "@/components/admin/ui";
 import { brl } from "@/lib/admin/labels";
 import { lineCost, lineQty, lineUnitPrice, PRICING_CATEGORIES, pricingExtra, pricingLine, pricingResult } from "@/lib/admin/pricing";
+import { useSettings } from "@/lib/admin/settings";
 import type { Pricing, PricingCost, PricingExtra } from "@/lib/admin/types";
 
 const pct = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
@@ -14,6 +15,8 @@ const pct = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDi
 // Planilha de precificação no painel: custos × fator × diárias, margem, impostos e taxas → preço final
 export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pricing; onChange: (p: Pricing) => void; taxNote?: string }) {
   const r = pricingResult(p);
+  const { targetMargin } = useSettings().settings.costs;
+  const belowTarget = r.price !== null && r.price > 0 && r.effectiveMargin < targetMargin;
   const set = <K extends keyof Pricing>(key: K, v: Pricing[K]) => onChange({ ...p, [key]: v });
   const updateCost = (id: string, patch: Partial<PricingCost>) =>
     set("costs", p.costs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -145,6 +148,11 @@ export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pric
             <ResultRow label="Outras taxas estimadas" value={brl.format(r.fees)} />
             <ResultRow label="Lucro estimado" value={brl.format(r.profit)} />
             <ResultRow label="Margem efetiva" value={pct.format(r.effectiveMargin)} />
+            {belowTarget && (
+              <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2.5 text-sm text-danger">
+                Margem abaixo da meta de {pct.format(targetMargin)}. Reveja custos ou a margem de lucro antes de enviar.
+              </p>
+            )}
           </>
         )}
       </dl>

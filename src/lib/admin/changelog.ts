@@ -3,6 +3,17 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01b",
+    date: "2026-12-01",
+    title: "Pendências, meta de margem, cronograma e relatório",
+    items: [
+      "Início: bloco Precisa de atenção com propostas vencidas, sem resposta ou não abertas, serviço sem equipe, credenciamento vencendo, pesquisa a enviar e contas a pagar.",
+      "Meta de margem líquida em Configurações (padrão 19%): calculadora, proposta e serviço avisam quando ficam abaixo.",
+      "Proposta: cronograma dia a dia (data, horário, atividade) e link de vídeo, no documento e no link do cliente, em PT/EN.",
+      "Clientes › Relatório: documento A4 por período com serviços, dias, valores, equipe e notas da pesquisa, para renovação de contrato.",
+    ],
+  },
+  {
     id: "2026-12-01",
     date: "2026-12-01",
     title: "Margem, clientes e novidades",

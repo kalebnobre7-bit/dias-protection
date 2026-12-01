@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Plus as IconPlus, X as IconClose } from "lucide-react";
 
-import { Avatar, Badge, Button, DeleteButton, EmptyState, Field, List, PageHeader, PhoneInput, Row, SearchBox, Section, Select, Sheet, Skeleton, TextArea, useForm } from "@/components/admin/ui";
+import { Avatar, Badge, Button, buttonClass, DeleteButton, EmptyState, Field, List, PageHeader, PhoneInput, Row, SearchBox, Section, Select, Sheet, Skeleton, TextArea, useForm } from "@/components/admin/ui";
 import { serviceTypeName } from "@/lib/admin/catalog";
 import { countsAsRevenue } from "@/lib/admin/finance";
 import { brl, clientLanguageLabel, formatDate, formatDateTime, formatPhone, jobStatusLabel, proposalStatusLabel, proposalStatusTone } from "@/lib/admin/labels";
@@ -223,7 +224,16 @@ function ClientSheet(props: { client: Client; isNew: boolean; history: Job[]; on
       )}
 
       {!props.isNew && (
-        <Section title={`Histórico · ${brl.format(billed)}`}>
+        <Section
+          title={`Histórico · ${brl.format(billed)}`}
+          action={
+            history.some((j) => j.status === "done") && !dirty ? (
+              <Link href={`/admin/clientes/relatorio?id=${c.id}`} className={`${buttonClass("secondary")} !min-h-9 !px-3`}>
+                Relatório
+              </Link>
+            ) : undefined
+          }
+        >
           {history.length ? (
             <List>
               {history.map((j) => (

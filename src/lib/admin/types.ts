@@ -183,6 +183,9 @@ export type ProposalItem = {
   unitPrice: number;
 };
 
+// Linha do cronograma da proposta (data e horário opcionais)
+export type ScheduleItem = { id: string; date: string; time: string; activity: string }; // "YYYY-MM-DD", "HH:mm"
+
 // Proposta comercial / orçamento. Vira documento A4 em /admin/propostas/documento?id=…
 export type Proposal = {
   id: string;
@@ -209,6 +212,8 @@ export type Proposal = {
   discount: number;
   paymentTerms: string;
   terms: string; // condições gerais (uma por linha)
+  schedule: ScheduleItem[]; // cronograma dia a dia (vai no documento e no link)
+  videoUrl: string; // vídeo institucional ou do serviço (YouTube, Drive…), "" sem vídeo
   notes: string; // internas, não vão para o documento
   pricing: Pricing | null; // calculadora de preço, interna
   acceptedName: string; // nome digitado pelo cliente ao aceitar pelo link ("" se não aceitou por lá)
@@ -251,6 +256,7 @@ export type Settings = {
     fixed: FixedCost[];
     dailyHours: number; // horas da diária; o que passar é hora extra
     paymentDays: number; // prazo para pagar a equipe e fornecedores depois do serviço
+    targetMargin: number; // meta de margem líquida (fração); abaixo dela a calculadora e o serviço avisam
   };
   finance: {
     cashOpening: number; // saldo em caixa na data abaixo

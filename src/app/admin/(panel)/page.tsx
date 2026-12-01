@@ -6,6 +6,8 @@ import { Plus as IconPlus } from "lucide-react";
 import { DateTile, NumberTile, statusTone } from "@/components/admin/job-bits";
 import { MonthStats } from "@/components/admin/MonthStats";
 import { Badge, buttonClass, EmptyState, List, PageHeader, Row, Section, Skeleton } from "@/components/admin/ui";
+import { today } from "@/components/admin/ShareLinks";
+import { attentionItems } from "@/lib/admin/attention";
 import { serviceTypeName } from "@/lib/admin/catalog";
 import { countsAsRevenue, currentMonth, monthlySummary, monthOf } from "@/lib/admin/finance";
 import { brl, formatDate, formatDateTime, formatMonth, jobStatusLabel, proposalStatusLabel, proposalStatusTone } from "@/lib/admin/labels";
@@ -18,6 +20,8 @@ export default function AdminHome() {
   const { rows: clients } = useTable("clients");
   const { rows: transactions, loading: txLoading } = useTable("transactions");
   const { rows: proposals, loading: proposalsLoading } = useTable("proposals");
+  const { rows: links } = useTable("shareLinks");
+  const { rows: surveys } = useTable("surveys");
   const loading = jobsLoading || costsLoading || txLoading || proposalsLoading;
 
   const month = currentMonth();
@@ -41,6 +45,8 @@ export default function AdminHome() {
   const receivable = receivableAll.slice(0, 6);
   const receivableTotal = receivableAll.reduce((s, j) => s + j.price, 0);
 
+  const attention = attentionItems({ today: today(), proposals, links, jobs, costs, surveys, clientName });
+
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
@@ -61,6 +67,16 @@ export default function AdminHome() {
       ) : (
         <>
           <MonthStats summary={summary} />
+
+          {attention.length > 0 && (
+            <Section title={`Precisa de atenção · ${attention.length}`} className="mt-10">
+              <List>
+                {attention.map((a) => (
+                  <Row key={a.key} href={a.href} title={a.title} subtitle={a.subtitle} trailing={<Badge tone={a.tone}>{a.label}</Badge>} />
+                ))}
+              </List>
+            </Section>
+          )}
 
           <div className="mt-10 grid gap-10 lg:grid-cols-2 [&>*]:min-w-0">
             <Section

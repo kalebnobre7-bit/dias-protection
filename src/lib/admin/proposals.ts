@@ -164,6 +164,8 @@ export function blankProposal(id: string, existing: Proposal[], defaults: Settin
     discount: 0,
     paymentTerms: defaults.paymentTerms,
     terms: defaults.terms,
+    schedule: [],
+    videoUrl: "",
     notes: "",
     pricing: null,
     acceptedName: "",

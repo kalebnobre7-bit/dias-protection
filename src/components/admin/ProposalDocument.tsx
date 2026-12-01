@@ -80,6 +80,9 @@ export function ProposalDocument({
     [t.location, docText(p.location, lang, p.en)],
     [t.team, crew],
   ] as const).filter(([, value]) => value);
+  // Só link http(s); no PDF impresso o endereço aparece por extenso
+  const video = /^https?:\/\//i.test(p.videoUrl.trim()) ? p.videoUrl.trim() : "";
+  const schedule = [...p.schedule].filter((x) => x.activity.trim()).sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || a.time.localeCompare(b.time));
   const phone = company.whatsapp && `+${company.whatsapp.slice(0, 2)} ${company.whatsapp.slice(2, 4)} ${company.whatsapp.slice(4, -4)}-${company.whatsapp.slice(-4)}`;
 
   return (
@@ -120,6 +123,15 @@ export function ProposalDocument({
         {dailyHours && p.items.some((i) => i.unit === "diária") ? (
           <p className="mt-2 rounded-lg border border-[#141922]/12 px-4 py-2.5 text-[0.8125rem] font-medium">{t.dailyRate.replace("{h}", String(dailyHours))}</p>
         ) : null}
+        {video && (
+          <a href={video} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-3 rounded-lg border border-[#141922]/12 px-4 py-2.5 text-[0.8125rem] hover:bg-[#141922]/[0.04]">
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-[#141922] text-[0.625rem] text-white">▶</span>
+            <span className="min-w-0">
+              <span className="block font-semibold">{t.video}</span>
+              <span className="block truncate text-[#141922]/55">{video.replace(/^https?:\/\/(www\.)?/i, "")}</span>
+            </span>
+          </a>
+        )}
 
         <dl className="mt-6 grid gap-6 text-[0.9375rem] sm:grid-cols-2">
           <div>
@@ -176,6 +188,30 @@ export function ProposalDocument({
               <VehicleCard key={v.id} vehicle={v} showPlate={closed} lang={lang} album />
             ))}
           </div>
+        </section>
+      )}
+
+      {schedule.length > 0 && (
+        <section className="mt-8">
+          <DocLabel>{t.schedule}</DocLabel>
+          <table className="mt-3 w-full border-collapse text-[0.9375rem]">
+            <thead>
+              <tr className="border-b border-[#141922]/25 text-left text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-[#141922]/55">
+                <th className="w-32 py-2 pr-3 font-semibold">{t.date}</th>
+                <th className="w-20 py-2 pr-3 font-semibold">{t.time}</th>
+                <th className="py-2 font-semibold">{t.activity}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {schedule.map((x) => (
+                <tr key={x.id} className="border-b border-[#141922]/10 align-top">
+                  <td className="num py-2 pr-3">{x.date ? docDate(x.date, lang) : ""}</td>
+                  <td className="num py-2 pr-3">{x.time}</td>
+                  <td className="whitespace-pre-line py-2">{docText(x.activity, lang, p.en)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
 

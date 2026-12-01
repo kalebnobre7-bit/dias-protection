@@ -59,7 +59,7 @@ import {
 import { useSettings } from "@/lib/admin/settings";
 import { newId, repo, useTable } from "@/lib/admin/store";
 import { clientScoreText, clientScores } from "@/lib/admin/survey";
-import type { Job, JobCost, Pricing, Proposal, ProposalItem, ProposalStatus, SiteRequest } from "@/lib/admin/types";
+import type { Job, JobCost, Pricing, Proposal, ProposalItem, ProposalStatus, ScheduleItem, SiteRequest } from "@/lib/admin/types";
 import { whatsappUrl } from "@/lib/order";
 import { getBrowserClient } from "@/lib/supabase";
 
@@ -296,6 +296,13 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
 
   const updateItem = (id: string, patch: Partial<ProposalItem>) => set("items", p.items.map((i) => (i.id === id ? { ...i, ...patch } : i)));
   const removeItem = (id: string) => set("items", p.items.filter((i) => i.id !== id));
+  const updateScheduleLine = (id: string, patch: Partial<ScheduleItem>) => set("schedule", p.schedule.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  // Linha nova: dia seguinte ao da última linha, ou o início do serviço
+  const addScheduleLine = () => {
+    const last = p.schedule.at(-1)?.date;
+    const date = last ? new Date(Date.parse(`${last}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : p.startDate;
+    set("schedule", [...p.schedule, { id: newId(), date, time: "", activity: "" }]);
+  };
   const addItem = (choice: string) => {
     const found = /^\d+$/.test(choice) ? presets[Number(choice)] : undefined; // índice do catálogo ou "__blank"
     set("items", [...p.items, { id: newId(), qty: 1, ...(found ?? { description: "", detail: "", unit: units[0] ?? "un.", unitPrice: 0 }) }]);
@@ -580,6 +587,44 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
               <TextArea rows={3} value={p.summary} onChange={(e) => set("summary", e.target.value)} />
             </Field>
           </div>
+        </Section>
+
+        <Section
+          title="Cronograma (opcional)"
+          action={
+            <Button variant="secondary" className="!min-h-9 !px-3" onClick={addScheduleLine}>
+              <IconPlus className="size-4" /> Linha
+            </Button>
+          }
+        >
+          {p.schedule.length > 0 && (
+            <ul className="mb-4 divide-y divide-line border-y border-line">
+              {p.schedule.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-1 py-1.5">
+                  <input type="date" className={`input ${cell} !min-h-9 !w-auto`} value={s.date} onChange={(e) => updateScheduleLine(s.id, { date: e.target.value })} aria-label="Data" />
+                  <input type="time" className={`input ${cell} !min-h-9 !w-auto`} value={s.time} onChange={(e) => updateScheduleLine(s.id, { time: e.target.value })} aria-label="Horário" />
+                  <input
+                    className={`input ${cell} !min-h-9 min-w-[10rem] flex-1`}
+                    value={s.activity}
+                    onChange={(e) => updateScheduleLine(s.id, { activity: e.target.value })}
+                    placeholder="Atividade (ex.: recepção no aeroporto GRU)"
+                    aria-label="Atividade"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => set("schedule", p.schedule.filter((x) => x.id !== s.id))}
+                    aria-label="Remover linha do cronograma"
+                    className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                  >
+                    <IconClose className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Field label="Vídeo (opcional)" hint="Link do YouTube, Drive… Aparece no documento e no link do cliente.">
+            <input className="input" type="url" value={p.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://" />
+          </Field>
         </Section>
 
         <Section

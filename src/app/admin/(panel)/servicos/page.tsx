@@ -286,7 +286,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
   const { rows: vehicles } = useTable("vehicles");
   const { rows: partners } = useTable("partners");
   const { rows: jobs } = useTable("jobs");
-  const { categories: costCategories, paymentDays } = useSettings().settings.costs;
+  const { categories: costCategories, paymentDays, targetMargin } = useSettings().settings.costs;
   const { rows: allCosts, loading: costsLoading } = useTable("jobCosts");
   const [costs, setCosts] = useState<JobCost[] | null>(null);
   const [newClient, setNewClient] = useState("");
@@ -628,7 +628,8 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
           [`Imposto (${percent.format(taxRate)})`, brl.format(tax), ""],
           ["Lucro", brl.format(profit), profit < 0 ? "text-danger" : "text-[#8fd6a5]"],
           // Margem líquida sobre o valor cobrado
-          ["Margem", j.price > 0 ? percent.format(profit / j.price) : "—", profit < 0 ? "text-danger" : ""],
+          // Abaixo da meta (Configurações) fica em vermelho
+          ["Margem", j.price > 0 ? percent.format(profit / j.price) : "—", j.price > 0 && profit / j.price < targetMargin ? "text-danger" : ""],
         ].map(([label, value, tone]) => (
           <div key={label} className="px-2 py-3">
             <dt className="text-xs text-muted">{label}</dt>
@@ -636,6 +637,9 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
           </div>
         ))}
       </dl>
+      {j.price > 0 && profit / j.price < targetMargin && (
+        <p className="-mt-2 px-1 text-[0.8125rem] text-danger">Margem abaixo da meta de {percent.format(targetMargin)} (Configurações).</p>
+      )}
 
       <Field label="Observações">
         <TextArea rows={3} value={j.notes} onChange={(e) => set("notes", e.target.value)} />
