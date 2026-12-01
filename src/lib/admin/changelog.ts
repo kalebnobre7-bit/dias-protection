@@ -3,6 +3,15 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01p",
+    date: "2026-12-01",
+    title: "Menu lateral recolhível",
+    items: [
+      "No computador, o botão \"Recolher menu\" no fim da barra lateral deixa só os ícones e dá mais espaço para a tela. Passe o mouse num ícone para ver o nome; \"Expandir menu\" volta ao normal.",
+      "O painel lembra a escolha neste navegador. No celular o menu continua igual.",
+    ],
+  },
+  {
     id: "2026-12-01o",
     date: "2026-12-01",
     title: "Financeiro com Resumo",

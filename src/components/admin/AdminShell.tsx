@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, ExternalLink as IconExternal, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, LogOut as IconLogout, Menu as IconMenu, Settings as IconSettings, ShieldCheck as IconAgents, Sparkles as IconNews, Users as IconClients } from "lucide-react";
+import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, ExternalLink as IconExternal, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, LogOut as IconLogout, Menu as IconMenu, PanelLeftClose as IconCollapse, PanelLeftOpen as IconExpand, Settings as IconSettings, ShieldCheck as IconAgents, Sparkles as IconNews, Users as IconClients } from "lucide-react";
 
 import { Emblem } from "@/components/brand/Logo";
 import { signOut, useSession } from "@/lib/admin/auth";
@@ -35,6 +35,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [failure, setFailure] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
   const [news, setNews] = useState(false);
+  // Barra lateral recolhida (só ícones) no computador; a escolha fica guardada neste navegador
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     if (session === "out") router.replace("/admin/login");
@@ -52,6 +54,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem("admin.menuRecolhido") === "1");
+    } catch {}
+  }, []);
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem("admin.menuRecolhido", c ? "0" : "1");
+      } catch {}
+      return !c;
+    });
+  };
 
   // Lista que não carregou (rede, sessão expirada) apareceria vazia: avisa e oferece recarregar
   useEffect(() => {
@@ -84,11 +100,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     router.replace("/admin/login");
   };
 
-  const sidebar = (
-    <nav aria-label="Painel" className="flex h-full flex-col gap-1 p-3">
-      <Link href="/admin" className="mb-4 flex min-h-12 items-center gap-3 px-3">
-        <Emblem className="h-12 text-text" />
-        <span className="leading-tight">
+  // desktop: barra fixa do computador (pode recolher); fora dela é a gaveta do celular, sempre aberta
+  const sidebar = (desktop: boolean) => {
+    const mini = desktop && collapsed;
+    const item = `flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg text-sm ${mini ? "justify-center px-0" : "px-3"}`;
+    return (
+    <nav aria-label="Painel" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
+      <Link href="/admin" aria-label={mini ? "Dias Protection · Início" : undefined} className={`mb-4 flex min-h-12 items-center gap-3 ${mini ? "justify-center" : "px-3"}`}>
+        <Emblem className={mini ? "h-9 text-text" : "h-12 text-text"} />
+        <span className={mini ? "sr-only" : "leading-tight"}>
           <span className="block text-[1.0625rem] font-semibold tracking-[-0.02em]">Dias Protection</span>
           <span className="block text-xs text-muted">Painel</span>
         </span>
@@ -100,12 +120,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 ${
+            title={mini ? label : undefined}
+            className={`${item} transition-colors duration-200 ${
               active ? "bg-white/8 font-medium text-text" : "text-muted hover:bg-white/4 hover:text-text"
             }`}
           >
-            <Icon className={`size-[1.125rem] ${active ? "text-accent" : ""}`} />
-            {label}
+            <Icon className={`size-[1.125rem] shrink-0 ${active ? "text-accent" : ""}`} />
+            <span className={mini ? "sr-only" : ""}>{label}</span>
           </Link>
         );
       })}
@@ -114,36 +135,52 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/admin/novidades"
           aria-current={pathname.startsWith("/admin/novidades") ? "page" : undefined}
-          className={`flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-white/4 hover:text-text ${
+          title={mini ? "Novidades" : undefined}
+          className={`${item} relative transition-colors hover:bg-white/4 hover:text-text ${
             pathname.startsWith("/admin/novidades") ? "bg-white/8 font-medium text-text" : "text-muted"
           }`}
         >
-          <IconNews className="size-[1.125rem]" /> Novidades
-          {news && <span className="ml-auto size-2 rounded-full bg-accent" aria-label="Há novidades" />}
+          <IconNews className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Novidades</span>
+          {news && <span className={`size-2 rounded-full bg-accent ${mini ? "absolute right-2 top-2" : "ml-auto"}`} aria-label="Há novidades" />}
         </Link>
         <a
           href={`${process.env.NEXT_PUBLIC_BASE_PATH}/pt`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
+          title={mini ? "Ver site" : undefined}
+          className={`${item} text-muted transition-colors hover:bg-white/4 hover:text-text`}
         >
-          <IconExternal className="size-[1.125rem]" /> Ver site
+          <IconExternal className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Ver site</span>
         </a>
         <button
           type="button"
           onClick={logout}
-          className="flex min-h-11 lg:min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
+          title={mini ? "Sair" : undefined}
+          className={`${item} w-full text-muted transition-colors hover:bg-white/4 hover:text-text`}
         >
-          <IconLogout className="size-[1.125rem]" /> Sair
+          <IconLogout className="size-[1.125rem] shrink-0" /> <span className={mini ? "sr-only" : ""}>Sair</span>
         </button>
+        {desktop && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            title={mini ? "Expandir menu" : undefined}
+            className={`${item} w-full text-muted transition-colors hover:bg-white/4 hover:text-text`}
+          >
+            {mini ? <IconExpand className="size-[1.125rem] shrink-0" /> : <IconCollapse className="size-[1.125rem] shrink-0" />}
+            <span className={mini ? "sr-only" : ""}>{mini ? "Expandir menu" : "Recolher menu"}</span>
+          </button>
+        )}
       </div>
     </nav>
-  );
+    );
+  };
 
   return (
     // text-base: o painel usa 1rem (o site público fica com o 1.0625rem do body)
-    <div className="min-h-dvh bg-ink text-base lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-ink-2 lg:block">{sidebar}</aside>
+    <div className={`min-h-dvh bg-ink text-base lg:grid ${collapsed ? "lg:grid-cols-[4.5rem_1fr]" : "lg:grid-cols-[15rem_1fr]"}`}>
+      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-ink-2 lg:block">{sidebar(true)}</aside>
 
       {/* Celular: barra superior + gaveta */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-ink/80 px-2 backdrop-blur-[16px] backdrop-saturate-[180%] lg:hidden">
@@ -182,7 +219,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 400, damping: 38 }}
             >
-              {sidebar}
+              {sidebar(false)}
             </motion.aside>
           </div>
         )}
