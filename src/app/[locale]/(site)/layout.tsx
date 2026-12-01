@@ -1,3 +1,4 @@
+import { Clarity } from "@/components/site/Clarity";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { MotionProvider } from "@/components/site/MotionProvider";
@@ -12,6 +13,7 @@ export default async function SiteLayout({ children, params }: LocaleParams & { 
   return (
     <MotionProvider>
       <JsonLd data={businessJsonLd(content, dict, locale)} />
+      <Clarity />
       <Header locale={locale} dict={dict} />
       <main>{children}</main>
       <Footer dict={dict} company={content.company} services={content.serviceTypes} locale={locale} />

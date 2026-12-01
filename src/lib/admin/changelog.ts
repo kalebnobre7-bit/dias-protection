@@ -3,6 +3,12 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01d",
+    date: "2026-12-01",
+    title: "Mapa de calor do site",
+    items: ["Site público: Microsoft Clarity mostra onde os visitantes clicam e até onde rolam a página. Não roda no painel, na proposta, no credenciamento nem na avaliação."],
+  },
+  {
     id: "2026-12-01c",
     date: "2026-12-01",
     title: "Diária com as horas certas",

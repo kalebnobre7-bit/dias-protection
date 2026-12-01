@@ -30,6 +30,8 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_SITE_URL: https://kalebnobre7-bit.github.io/dias-protection
+          # ID do Microsoft Clarity (variável do repositório CLARITY_ID); vazio = sem Clarity
+          NEXT_PUBLIC_CLARITY_ID: ${{ vars.CLARITY_ID }}
       - run: cp scripts/pages-index.html out/index.html && touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
