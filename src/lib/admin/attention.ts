@@ -73,6 +73,22 @@ export function attentionItems(input: {
     items.push({ key: `survey-${j.id}`, tone: "accent", label: "Pesquisa", title: clientName(j.clientId), subtitle: `Concluído em ${short(end)}. Envie a pesquisa de satisfação.`, href: `/admin/servicos?id=${j.id}` });
   }
 
+  // Serviço já iniciado (terminado há até 60 dias, cobre o fechamento do mês anterior) com valor e sem nenhum custo: lucro e margem ficam irreais
+  for (const j of jobs) {
+    const start = j.startsAt.slice(0, 10);
+    const end = (j.endsAt || j.startsAt).slice(0, 10);
+    if ((j.status !== "scheduled" && j.status !== "done") || j.price <= 0 || start > today || daysBetween(end, today) > 60) continue;
+    if (costs.some((c) => c.jobId === j.id)) continue;
+    items.push({
+      key: `costs-${j.id}`,
+      tone: "warn",
+      label: "Sem custos",
+      title: clientName(j.clientId),
+      subtitle: `${brl.format(j.price)} cobrados e nenhum custo lançado. Margem irreal.`,
+      href: `/admin/servicos?id=${j.id}`,
+    });
+  }
+
   // Contas da equipe e fornecedores vencidas ou vencendo em 7 dias (uma linha só)
   const live = new Set(jobs.filter((j) => j.status === "scheduled" || j.status === "done").map((j) => j.id));
   const due = costs.filter((c) => !c.paid && c.dueDate && c.dueDate <= nextWeek && live.has(c.jobId));

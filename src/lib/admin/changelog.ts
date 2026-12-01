@@ -3,6 +3,15 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01g",
+    date: "2026-12-01",
+    title: "Aviso de serviço sem custos",
+    items: [
+      "Início › Precisa de atenção: serviço agendado ou concluído, já iniciado, com valor e nenhum custo lançado (até 60 dias depois do fim), para a margem não ficar irreal.",
+      "Serviço: abaixo dos valores, aviso de que nenhum custo foi lançado (em vermelho quando o serviço já está concluído).",
+    ],
+  },
+  {
     id: "2026-12-01f",
     date: "2026-12-01",
     title: "Resumo das novidades",

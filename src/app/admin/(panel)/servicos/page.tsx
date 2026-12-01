@@ -640,6 +640,12 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
       {j.price > 0 && profit / j.price < targetMargin && (
         <p className="-mt-2 px-1 text-[0.8125rem] text-danger">Margem abaixo da meta de {percent.format(targetMargin)} (Configurações).</p>
       )}
+      {/* Sem nenhum custo o lucro fica inflado; concluído sem custo é quase sempre esquecimento */}
+      {j.price > 0 && costs !== null && list.length === 0 && j.status !== "canceled" && (
+        <p className={`-mt-2 px-1 text-[0.8125rem] ${j.status === "done" ? "text-danger" : "text-muted"}`}>
+          Nenhum custo lançado: lucro e margem ainda não descontam equipe, veículo e despesas.
+        </p>
+      )}
 
       <Field label="Observações">
         <TextArea rows={3} value={j.notes} onChange={(e) => set("notes", e.target.value)} />
