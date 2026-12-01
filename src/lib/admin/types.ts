@@ -252,6 +252,9 @@ export type Proposal = {
 };
 
 // Item pronto do catálogo da proposta (preenche descrição, detalhe, unidade e valor)
+// Modelo de serviço salvo na Calculadora: nome + planilha de preço
+export type PricingTemplate = { id: string; name: string; pricing: Pricing };
+
 export type ItemPreset = {
   description: string;
   detail: string;
@@ -280,6 +283,7 @@ export type Settings = {
     terms: string;
     units: string[];
     presets: ItemPreset[];
+    pricingTemplates: PricingTemplate[]; // modelos de serviço da Calculadora (jsonb, sem migração)
   };
   costs: {
     categories: string[]; // além de Agente e Parceiro, que são fixos

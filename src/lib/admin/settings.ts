@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
     terms: DEFAULT_TERMS,
     units: UNITS,
     presets: ITEM_PRESETS,
+    pricingTemplates: [],
   },
   costs: {
     categories: ["Combustível", "Pedágio", "Alimentação", "Motorista", "Comissão", "Aluguel Veículo", "Transporte", "Amenidades", "Outros"],

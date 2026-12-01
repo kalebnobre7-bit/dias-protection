@@ -204,7 +204,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <main className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-16 pt-5 md:px-8 md:pt-8">
+      <main className={`mx-auto w-full min-w-0 px-4 pb-16 pt-5 md:px-8 md:pt-8 ${pathname.startsWith("/admin/calculadora") ? "max-w-[96rem]" : "max-w-5xl"}`}>
         {DEMO && <DemoBar />}
         {children}
       </main>

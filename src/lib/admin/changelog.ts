@@ -3,6 +3,21 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01r",
+    date: "2026-12-01",
+    title: "Calculadora nova",
+    items: [
+      "No computador, os custos ficam à esquerda e o resultado fica fixo à direita: preço, lucro em R$ e %, custo, impostos e taxas, com uma barra colorida e o sinal verde, amarelo ou vermelho conforme a margem mínima das Configurações.",
+      "No celular, o preço fica numa barra no pé da tela. Toque nela para ver os detalhes.",
+      "Cada custo ocupa uma linha só e mostra a conta (ex.: 2 pessoas × 3 dias × R$ 650). Os subcustos abrem dentro da linha. Arraste pela alça para reordenar, duplique, ou exclua (no celular, deslizando para o lado).",
+      "Ao digitar o nome, o painel sugere itens já usados. Enter cria a próxima linha.",
+      "Digite quanto quer cobrar e a margem se ajusta sozinha. Também tem Preço mínimo, Preço sugerido e arredondamento para um valor redondo.",
+      "Salve modelos (ex.: Transfer aeroporto) ou parta de um orçamento anterior. Compare dois cenários lado a lado (A/B).",
+      "Avisos de margem abaixo da meta e de item bem acima da média. A planilha fica guardada se você sair da página. Recomeçar tem Desfazer.",
+      "\"Criar proposta com esse preço\" leva a planilha direto para uma proposta nova.",
+    ],
+  },
+  {
     id: "2026-12-01q",
     date: "2026-12-01",
     title: "Lançamentos no Financeiro",

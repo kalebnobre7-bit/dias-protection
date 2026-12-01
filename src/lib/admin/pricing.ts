@@ -131,3 +131,53 @@ export function pricingJobCosts(p: Pricing, jobId: string): JobCost[] {
       createdAt,
     }));
 }
+
+/* ——— Calculadora: funções puras por cima das fórmulas acima (a conta não muda) ——— */
+
+// Mesmo percentual em todas as linhas (o "geral" da planilha)
+export const withRate = (p: Pricing, key: "margin" | "taxes" | "fees", v: number): Pricing => ({ ...p, [key]: v, costs: p.costs.map((c) => ({ ...c, [key]: v })) });
+
+// Preço mínimo: margem zero, mesmos impostos e taxas
+export const minimumPrice = (p: Pricing) => pricingResult(withRate(p, "margin", 0)).price;
+
+// Conta reversa: margem (igual em todas as linhas) que leva o preço final para perto do alvo.
+// O preço sobe com a margem, então busca binária; o arredondamento por linha faz chegar perto, nem sempre exato
+export function marginForPrice(p: Pricing, target: number): number {
+  const top = 1 - Math.max(0, ...p.costs.map((c) => c.taxes + c.fees)) - 1e-6;
+  const priceAt = (m: number) => pricingResult(withRate(p, "margin", m)).price ?? Infinity;
+  let lo = -3;
+  let hi = top;
+  if (priceAt(lo) >= target) return lo;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (priceAt(mid) >= target) hi = mid;
+    else lo = mid;
+  }
+  // hi: primeiro preço ≥ alvo; lo: último abaixo. Fica com o mais perto (empate: o de cima)
+  return target - priceAt(lo) < priceAt(hi) - target ? lo : hi;
+}
+
+// Arredondamento "de vitrine": até 1 mil de 10 em 10, até 10 mil de 50 em 50, acima de 100 em 100 (2.847 → 2.850)
+export function roundPrice(v: number): number {
+  const step = v < 1000 ? 10 : v < 10000 ? 50 : 100;
+  return Math.round(v / step) * step;
+}
+
+// Histórico de itens dos orçamentos: último valor usado (para o autocompletar) e média do custo unitário com subcustos
+export type ItemHistory = { description: string; category: string; unitCost: number; extras: PricingExtra[]; average: number; count: number };
+export function itemHistory(sources: Pricing[]): ItemHistory[] {
+  const map = new Map<string, ItemHistory>();
+  for (const p of sources)
+    for (const c of p.costs) {
+      const name = c.description.trim();
+      const key = name.toLocaleLowerCase("pt-BR");
+      if (!name || lineCost(c) <= 0) continue;
+      const seen = map.get(key);
+      // sources vem do mais recente para o mais antigo: o primeiro visto é o último valor usado
+      if (seen) {
+        seen.average = (seen.average * seen.count + lineCost(c)) / (seen.count + 1);
+        seen.count += 1;
+      } else map.set(key, { description: name, category: c.category, unitCost: c.unitCost, extras: c.extras, count: 1, average: lineCost(c) });
+    }
+  return [...map.values()];
+}
