@@ -195,7 +195,7 @@ export default function RiskDocumentPage() {
                 type="button"
                 aria-pressed={lang === l}
                 onClick={() => setLangChoice(l)}
-                className={`min-h-9 border-b-2 px-3 text-[0.875rem] font-medium transition-colors duration-200 ${
+                className={`min-h-11 border-b-2 px-3 text-[0.875rem] sm:min-h-9 font-medium transition-colors duration-200 ${
                   lang === l ? "border-text text-text" : "border-transparent text-muted hover:text-text"
                 }`}
               >
@@ -252,7 +252,7 @@ export default function RiskDocumentPage() {
         </section>
 
         {threats.length > 0 && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.threats}</DocLabel>
             <table className="mt-3 w-full text-[0.875rem]">
               <thead className="border-b border-[#141922]/25">
@@ -318,7 +318,7 @@ export default function RiskDocumentPage() {
         )}
 
         {places.length > 0 && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.places}</DocLabel>
             <table className="mt-3 w-full text-[0.875rem]">
               <thead className="border-b border-[#141922]/25">
@@ -345,7 +345,7 @@ export default function RiskDocumentPage() {
         )}
 
         {routes.length > 0 && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.routes}</DocLabel>
             <table className="mt-3 w-full text-[0.875rem]">
               <thead className="border-b border-[#141922]/25">
@@ -375,7 +375,7 @@ export default function RiskDocumentPage() {
         )}
 
         {support.length > 0 && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.support}</DocLabel>
             <table className="mt-3 w-full text-[0.875rem]">
               <thead className="border-b border-[#141922]/25">
@@ -405,7 +405,7 @@ export default function RiskDocumentPage() {
         )}
 
         {(measures.length > 0 || emergency.length > 0) && (
-          <section className="mt-10 grid gap-8 break-inside-avoid sm:grid-cols-2">
+          <section className="mt-10 grid gap-8 sm:grid-cols-2">
             {([
               [t.measures, measures],
               [t.emergency, emergency],
@@ -415,8 +415,8 @@ export default function RiskDocumentPage() {
                   <div key={label}>
                     <DocLabel>{label}</DocLabel>
                     <ul className="mt-3 space-y-1.5 text-[0.875rem] leading-relaxed">
-                      {items.map((line) => (
-                        <li key={line} className="flex gap-2">
+                      {items.map((line, i) => (
+                        <li key={i} className="flex gap-2">
                           <span className="mt-2 size-1 shrink-0 rounded-full bg-[#141922]/50" />
                           {tx(line)}
                         </li>
@@ -429,13 +429,13 @@ export default function RiskDocumentPage() {
         )}
 
         {(comms.length > 0 || codes.length > 0) && (
-          <section className="mt-10 grid gap-8 break-inside-avoid sm:grid-cols-2">
+          <section className="mt-10 grid gap-8 sm:grid-cols-2">
             {comms.length > 0 && (
               <div>
                 <DocLabel>{t.comms}</DocLabel>
                 <ul className="mt-3 space-y-1.5 text-[0.875rem] leading-relaxed">
-                  {comms.map((line) => (
-                    <li key={line} className="flex gap-2">
+                  {comms.map((line, i) => (
+                    <li key={i} className="flex gap-2">
                       <span className="mt-2 size-1 shrink-0 rounded-full bg-[#141922]/50" />
                       {tx(line)}
                     </li>
@@ -460,7 +460,7 @@ export default function RiskDocumentPage() {
         )}
 
         {team.length > 0 && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.team}</DocLabel>
             <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[0.875rem] sm:grid-cols-2">
               {team.map((a) => (
@@ -474,7 +474,7 @@ export default function RiskDocumentPage() {
         )}
 
         {(revisions.length > 0 || signers.length > 0 || distribution.length > 0) && (
-          <section className="mt-10 break-inside-avoid">
+          <section className="mt-10">
             <DocLabel>{t.revisions}</DocLabel>
             {revisions.length > 0 && (
               <table className="mt-3 w-full text-[0.875rem]">
@@ -506,7 +506,7 @@ export default function RiskDocumentPage() {
             )}
             {/* Assinaturas: linha em branco para assinar o impresso */}
             {signers.length > 0 && (
-              <div className="mt-10 grid gap-10 sm:grid-cols-2">
+              <div className="mt-10 grid break-inside-avoid gap-10 sm:grid-cols-2">
                 {signers.map(([label, name]) => (
                   <div key={label} className="border-t border-[#141922]/40 pt-2 text-[0.8125rem]">
                     <p className="font-semibold">{name}</p>

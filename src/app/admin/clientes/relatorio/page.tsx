@@ -172,7 +172,7 @@ export default function ClientReportPage() {
                 type="button"
                 aria-pressed={lang === l}
                 onClick={() => setLangChoice(l)}
-                className={`min-h-9 border-b-2 px-3 text-[0.875rem] font-medium transition-colors duration-200 ${
+                className={`min-h-11 border-b-2 px-3 text-[0.875rem] sm:min-h-9 font-medium transition-colors duration-200 ${
                   lang === l ? "border-text text-text" : "border-transparent text-muted hover:text-text"
                 }`}
               >
@@ -223,7 +223,7 @@ export default function ClientReportPage() {
                 <tr className="border-b border-[#141922]/15">
                   <th className="py-2 pr-3 font-semibold">{t.date}</th>
                   <th className="py-2 pr-3 font-semibold">{t.service}</th>
-                  <th className="py-2 pr-3 font-semibold">{t.route}</th>
+                  <th className="hidden py-2 pr-3 font-semibold sm:table-cell">{t.route}</th>
                   <th className="py-2 text-right font-semibold">{t.value}</th>
                 </tr>
               </thead>
@@ -231,8 +231,12 @@ export default function ClientReportPage() {
                 {done.map((j) => (
                   <tr key={j.id} className="break-inside-avoid border-b border-[#141922]/8 align-top">
                     <td className="num whitespace-nowrap py-2 pr-3">{dateOf(j)}</td>
-                    <td className="py-2 pr-3">{serviceName(j, lang)}</td>
-                    <td className="py-2 pr-3 text-[#141922]/65">{[j.origin, j.destination].filter(Boolean).join(" → ")}</td>
+                    <td className="py-2 pr-3">
+                      {serviceName(j, lang)}
+                      {/* Celular: trajeto embaixo do serviço */}
+                      <span className="block text-[0.8125rem] text-[#141922]/65 sm:hidden">{[j.origin, j.destination].filter(Boolean).join(" → ")}</span>
+                    </td>
+                    <td className="hidden py-2 pr-3 text-[#141922]/65 sm:table-cell">{[j.origin, j.destination].filter(Boolean).join(" → ")}</td>
                     <td className="num whitespace-nowrap py-2 text-right">{brl.format(j.price)}</td>
                   </tr>
                 ))}

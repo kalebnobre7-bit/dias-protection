@@ -3,6 +3,17 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01k",
+    date: "2026-12-01",
+    title: "Documentos mais caprichados",
+    items: [
+      "Impressão e PDF: blocos grandes não pulam mais inteiros para a próxima página deixando um buraco; título fica junto do conteúdo e linhas de tabela não se partem.",
+      "Proposta em português: \"2 diárias\", \"3 horas\" no plural (antes ficava \"2 diária\").",
+      "Relatório do cliente no celular: a rota aparece embaixo do serviço, sem a tabela estourar a tela.",
+      "Abas de idioma e tipo de documento maiores para tocar no celular; assinaturas do risco não se separam no fim da página.",
+    ],
+  },
+  {
     id: "2026-12-01j",
     date: "2026-12-01",
     title: "Site mais confortável no celular",

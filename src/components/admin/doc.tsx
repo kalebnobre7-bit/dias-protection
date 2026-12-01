@@ -119,8 +119,8 @@ export function VehicleCard({ vehicle: v, showPlate = false, lang = "pt", album 
       {/* Álbum: miniaturas abaixo da capa */}
       {album && v.photos.length > 0 && (
         <div className="grid grid-cols-5 gap-1 p-1">
-          {v.photos.map((url) => (
-            <img key={url} src={url} alt="" className="aspect-[4/3] w-full rounded-sm object-cover" />
+          {v.photos.map((url, i) => (
+            <img key={i} src={url} alt="" className="aspect-[4/3] w-full rounded-sm object-cover" />
           ))}
         </div>
       )}
@@ -172,8 +172,8 @@ export function AgentCv({ agent: a, withPrivate, lang = "pt" }: { agent: AgentRe
         <section>
           <DocLabel>{en ? "Certifications" : "Certificações"}</DocLabel>
           <ul className="mt-2 grid gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
-            {a.certifications.map((c) => (
-              <li key={c}>{c}</li>
+            {a.certifications.map((c, i) => (
+              <li key={i}>{c}</li>
             ))}
           </ul>
         </section>

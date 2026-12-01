@@ -12,6 +12,11 @@ export type DocCompany = Settings["company"] & { brandName: string; tagline: str
 // Data local de São Paulo ("YYYY-MM-DD") de um timestamptz
 const localDay = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 
+// Plural da unidade: em PT só as unidades padrão (unidade digitada à mão fica como está)
+const PT_PLURAL: Record<string, string> = { "diária": "diárias", hora: "horas", transfer: "transfers" };
+const unitLabel = (unit: string, qty: number, lang: DocLang) =>
+  qty === 1 ? docText(unit, lang) : lang === "en" ? `${docText(unit, lang)}s` : (PT_PLURAL[unit] ?? unit);
+
 // Linha de assinatura com o nome digitado em caligrafia
 function Signature({ name }: { name: string }) {
   return (
@@ -255,12 +260,11 @@ export function ProposalDocument({
                     {i.detail && <span className="block text-[0.8125rem] text-[#141922]/60">{docText(i.detail, lang, p.en)}</span>}
                     {/* Celular: quantidade e unitário embaixo da descrição */}
                     <span className="num mt-0.5 block text-[0.8125rem] text-[#141922]/60 sm:hidden">
-                      {i.qty} {docText(i.unit, lang)}
-                      {lang === "en" && i.qty !== 1 ? "s" : ""} × {brl.format(i.unitPrice)}
+                      {i.qty} {unitLabel(i.unit, i.qty, lang)} × {brl.format(i.unitPrice)}
                     </span>
                   </td>
                   <td className="num hidden whitespace-nowrap py-3 pr-3 text-right sm:table-cell">
-                    {i.qty} <span className="text-[#141922]/55">{docText(i.unit, lang)}{lang === "en" && i.qty !== 1 ? "s" : ""}</span>
+                    {i.qty} <span className="text-[#141922]/55">{unitLabel(i.unit, i.qty, lang)}</span>
                   </td>
                   <td className="num hidden py-3 pr-3 text-right sm:table-cell">{brl.format(i.unitPrice)}</td>
                   <td className="num py-3 text-right font-medium">{brl.format(itemTotal(i))}</td>
@@ -324,7 +328,7 @@ export function ProposalDocument({
       </section>
 
       {/* Aceite */}
-      <section className="mt-10 grid gap-10 border-t border-[#141922]/15 pt-8 text-[0.8125rem] sm:grid-cols-2">
+      <section className="mt-10 grid break-inside-avoid gap-10 border-t border-[#141922]/15 pt-8 text-[0.8125rem] sm:grid-cols-2">
         <div>
           <Signature name={company.founderName} />
           <p className="mt-2 font-medium">{company.founderName}</p>

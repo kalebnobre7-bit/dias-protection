@@ -337,9 +337,15 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  /* linhas e itens não se partem; seções longas podem seguir na próxima página, com o título junto do conteúdo */
   .doc-sheet tr,
-  .doc-sheet section {
+  .doc-sheet li {
     break-inside: avoid;
+  }
+  .doc-sheet h2,
+  .doc-sheet h3,
+  .doc-sheet thead {
+    break-after: avoid;
   }
 }
 
