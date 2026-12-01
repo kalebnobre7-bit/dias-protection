@@ -3,6 +3,19 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01q",
+    date: "2026-12-01",
+    title: "Lançamentos no Financeiro",
+    items: [
+      "Nova aba Lançamentos: tudo o que entra e sai numa lista só (serviços, custos dos serviços e lançamentos avulsos), com busca e filtros de período, tipo, status, categoria e cliente.",
+      "O painel lembra o último filtro, e o endereço da página guarda os filtros: dá para mandar o link já filtrado.",
+      "Toque num lançamento para editar ali mesmo (descrição, valor, data, categoria, pago). Também dá para duplicar ou excluir.",
+      "Excluiu sem querer? Aparece \"Desfazer\" por 5 segundos.",
+      "Marque vários para mudar status, data ou categoria de uma vez, ou para excluir todos.",
+      "Atalhos no computador: N cria um lançamento, / vai para a busca e Esc fecha. No celular, o botão + fica no canto da tela.",
+    ],
+  },
+  {
     id: "2026-12-01p",
     date: "2026-12-01",
     title: "Menu lateral recolhível",

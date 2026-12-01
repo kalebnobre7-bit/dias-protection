@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus as IconPlus, Repeat as IconFixed, Tags as IconTags, X as IconClose } from "lucide-react";
 
 import { DataTable } from "@/components/admin/DataTable";
@@ -15,9 +15,10 @@ import { useSettings } from "@/lib/admin/settings";
 import { newId, repo, useRemembered, useTable } from "@/lib/admin/store";
 import type { FinanceCategory, FixedCost, Job, JobCost, Settings, Transaction } from "@/lib/admin/types";
 
+import { clearEntryParams, LancamentosView } from "./LancamentosView";
 import { ResumoView } from "./ResumoView";
 
-type View = "summary" | "month" | "service" | "cash" | "dre";
+type View = "summary" | "entries" | "month" | "service" | "cash" | "dre";
 type Range = "month" | "semester" | "year";
 
 // Valores sem centavos nas tabelas largas (caixa e DRE)
@@ -39,7 +40,7 @@ export default function FinancePage() {
   const { rows: categories } = useTable("financeCategories");
   const [month, setMonth] = useState(currentMonth);
   // Chave nova: quem já usava o Financeiro abre uma vez no Resumo e depois volta a lembrar a escolha
-  const [view, setView] = useRemembered<View>("financeiro.aba", ["summary", "month", "service", "cash", "dre"]);
+  const [view, setView] = useRemembered<View>("financeiro.aba", ["summary", "entries", "month", "service", "cash", "dre"]);
   const [range, setRange] = useRemembered<Range>("financeiro.periodo", ["month", "semester", "year"]);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [managing, setManaging] = useState(false);
@@ -49,6 +50,12 @@ export default function FinancePage() {
   const [fixedOpen, setFixedOpen] = useState(false);
   const [noteMonth, setNoteMonth] = useState<string | null>(null);
   const [serviceClient, setServiceClient] = useState<string | null>(null);
+
+  // Link com ?aba=lancamentos abre direto nos Lançamentos, com os filtros da URL
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("aba") === "lancamentos") setView("entries");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Por serviço: mês, semestre ou ano. Caixa e DRE: sempre o ano. As setas pulam o período inteiro
   const span: Range = view === "cash" || view === "dre" ? "year" : view === "service" ? range : "month";
@@ -92,22 +99,28 @@ export default function FinancePage() {
         title="Financeiro"
         subtitle="Receita dos serviços, custos e lançamentos avulsos do mês."
         action={
-          <PeriodStepper
-            label={periodLabel}
-            onStep={(d) => setMonth(shiftMonth(month, d * stepSize))}
-            onToday={!periodMonths(currentMonth(), span).includes(month) ? () => setMonth(currentMonth()) : undefined}
-            prevLabel={span === "year" ? "Ano anterior" : span === "semester" ? "Semestre anterior" : "Mês anterior"}
-            nextLabel={span === "year" ? "Próximo ano" : span === "semester" ? "Próximo semestre" : "Próximo mês"}
-          />
+          view !== "entries" && (
+            <PeriodStepper
+              label={periodLabel}
+              onStep={(d) => setMonth(shiftMonth(month, d * stepSize))}
+              onToday={!periodMonths(currentMonth(), span).includes(month) ? () => setMonth(currentMonth()) : undefined}
+              prevLabel={span === "year" ? "Ano anterior" : span === "semester" ? "Semestre anterior" : "Mês anterior"}
+              nextLabel={span === "year" ? "Próximo ano" : span === "semester" ? "Próximo semestre" : "Próximo mês"}
+            />
+          )
         }
       />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Segmented
           value={view}
-          onChange={setView}
+          onChange={(v) => {
+            if (v !== "entries") clearEntryParams();
+            setView(v);
+          }}
           options={[
             { value: "summary", label: "Resumo" },
+            { value: "entries", label: "Lançamentos" },
             { value: "month", label: "Mês" },
             { value: "service", label: "Por serviço" },
             { value: "cash", label: "Caixa" },
@@ -131,6 +144,8 @@ export default function FinancePage() {
         <Skeleton stats={4} rows={4} />
       ) : view === "service" ? (
         <ServiceView key={serviceClient ?? ""} initialClient={serviceClient} months={months} single={span === "month"} jobs={jobs} costs={costs} fixedMonthly={fixedMonthly} clientOf={clientOf} onJob={setOpenJobId} />
+      ) : view === "entries" ? (
+        <LancamentosView jobs={jobs} costs={costs} transactions={transactions} categories={categories} clients={clients} today={today} onNew={() => setEditing(blank(currentMonth()))} onJob={setOpenJobId} />
       ) : view === "summary" ? (
         <ResumoView
           month={month}

@@ -280,6 +280,25 @@ export const repo = {
     });
   },
 
+  // Vários de uma vez (edição em massa e desfazer): uma gravação e uma recarga só
+  upsertMany<T extends "transactions" | "jobCosts">(table: T, rows: Tables[T][]): Promise<void> {
+    return tracked(async () => {
+      if (!rows.length) return;
+      if (!DEMO) await check(table, getBrowserClient().from(dbTable(table)).upsert(rows.map((r) => toRow(table, r))));
+      else demoPut(table, rows);
+      notify();
+    });
+  },
+
+  removeMany(table: "transactions" | "jobCosts", ids: string[]): Promise<void> {
+    return tracked(async () => {
+      if (!ids.length) return;
+      if (!DEMO) await check(table, getBrowserClient().from(dbTable(table)).delete().in("id", ids));
+      else demoDrop(table, ids);
+      notify();
+    });
+  },
+
   // Categoria de custo renomeada em Configurações: leva junto os custos já lançados
   renameCostCategory(from: string, to: string): Promise<void> {
     return tracked(async () => {
