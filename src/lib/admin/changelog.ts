@@ -3,6 +3,12 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01f",
+    date: "2026-12-01",
+    title: "Resumo das novidades",
+    items: ["Novidades: botão Copiar p/ WhatsApp em cada dia monta a mensagem com tudo o que mudou, pronta para colar no grupo."],
+  },
+  {
     id: "2026-12-01e",
     date: "2026-12-01",
     title: "Análise de risco e documentos no celular",
