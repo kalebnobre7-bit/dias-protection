@@ -620,12 +620,14 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
         )}
       </Section>
 
-      <dl className="grid grid-cols-2 border-y border-line text-center sm:grid-cols-4">
+      <dl className="grid grid-cols-3 border-y border-line text-center sm:grid-cols-5">
         {[
           ["Cobrado", brl.format(j.price), ""],
           ["Custos", brl.format(totalCosts), ""],
           [`Imposto (${percent.format(taxRate)})`, brl.format(tax), ""],
           ["Lucro", brl.format(profit), profit < 0 ? "text-danger" : "text-[#8fd6a5]"],
+          // Margem líquida sobre o valor cobrado
+          ["Margem", j.price > 0 ? percent.format(profit / j.price) : "—", profit < 0 ? "text-danger" : ""],
         ].map(([label, value, tone]) => (
           <div key={label} className="px-2 py-3">
             <dt className="text-xs text-muted">{label}</dt>
