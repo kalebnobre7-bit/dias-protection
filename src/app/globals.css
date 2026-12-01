@@ -32,9 +32,12 @@
   html {
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    /* Sem o "elástico" ao passar do topo/fim da página: site e painel com rolagem firme */
+    overscroll-behavior: none;
   }
 
   body {
+    overscroll-behavior: none;
     background: var(--color-ink);
     color: var(--color-text);
     font-family: var(--font-sans);

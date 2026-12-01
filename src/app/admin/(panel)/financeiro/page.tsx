@@ -15,7 +15,9 @@ import { useSettings } from "@/lib/admin/settings";
 import { newId, repo, useRemembered, useTable } from "@/lib/admin/store";
 import type { FinanceCategory, FixedCost, Job, JobCost, Settings, Transaction } from "@/lib/admin/types";
 
-type View = "month" | "service" | "cash" | "dre";
+import { ResumoView } from "./ResumoView";
+
+type View = "summary" | "month" | "service" | "cash" | "dre";
 type Range = "month" | "semester" | "year";
 
 // Valores sem centavos nas tabelas largas (caixa e DRE)
@@ -36,7 +38,8 @@ export default function FinancePage() {
   const loading = jobsLoading || costsLoading || txLoading || settingsLoading;
   const { rows: categories } = useTable("financeCategories");
   const [month, setMonth] = useState(currentMonth);
-  const [view, setView] = useRemembered<View>("financeiro.visao", ["month", "service", "cash", "dre"]);
+  // Chave nova: quem já usava o Financeiro abre uma vez no Resumo e depois volta a lembrar a escolha
+  const [view, setView] = useRemembered<View>("financeiro.aba", ["summary", "month", "service", "cash", "dre"]);
   const [range, setRange] = useRemembered<Range>("financeiro.periodo", ["month", "semester", "year"]);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [managing, setManaging] = useState(false);
@@ -45,6 +48,7 @@ export default function FinancePage() {
   const [cashOpen, setCashOpen] = useState(false);
   const [fixedOpen, setFixedOpen] = useState(false);
   const [noteMonth, setNoteMonth] = useState<string | null>(null);
+  const [serviceClient, setServiceClient] = useState<string | null>(null);
 
   // Por serviço: mês, semestre ou ano. Caixa e DRE: sempre o ano. As setas pulam o período inteiro
   const span: Range = view === "cash" || view === "dre" ? "year" : view === "service" ? range : "month";
@@ -103,6 +107,7 @@ export default function FinancePage() {
           value={view}
           onChange={setView}
           options={[
+            { value: "summary", label: "Resumo" },
             { value: "month", label: "Mês" },
             { value: "service", label: "Por serviço" },
             { value: "cash", label: "Caixa" },
@@ -125,7 +130,32 @@ export default function FinancePage() {
       {loading ? (
         <Skeleton stats={4} rows={4} />
       ) : view === "service" ? (
-        <ServiceView months={months} single={span === "month"} jobs={jobs} costs={costs} fixedMonthly={fixedMonthly} clientOf={clientOf} onJob={setOpenJobId} />
+        <ServiceView key={serviceClient ?? ""} initialClient={serviceClient} months={months} single={span === "month"} jobs={jobs} costs={costs} fixedMonthly={fixedMonthly} clientOf={clientOf} onJob={setOpenJobId} />
+      ) : view === "summary" ? (
+        <ResumoView
+          month={month}
+          today={today}
+          cash={cash}
+          jobs={jobs}
+          costs={costs}
+          transactions={transactions}
+          settings={settings}
+          clientOf={clientOf}
+          clientName={clientName}
+          onMonth={setMonth}
+          onDetail={setDetail}
+          onJob={setOpenJobId}
+          onClient={(key) => {
+            setServiceClient(key);
+            setRange("year");
+            setView("service");
+          }}
+          onServiceView={() => {
+            setServiceClient(null);
+            setRange("year");
+            setView("service");
+          }}
+        />
       ) : view === "cash" ? (
         <>
           <CashFlowView months={months} cash={cash} settings={settings} jobs={jobs} costs={costs} transactions={transactions} />
@@ -616,13 +646,13 @@ function CategoryBars({ title, rows, tone }: { title: string; rows: CategoryTota
 }
 
 // Receita, custos, margem e lucro líquido (com rateio dos custos fixos) por tipo e por serviço
-function ServiceView(props: { months: string[]; single: boolean; jobs: Job[]; costs: JobCost[]; fixedMonthly: number; clientOf: (j: Job) => string; onJob: (id: string) => void }) {
+function ServiceView(props: { initialClient?: string | null; months: string[]; single: boolean; jobs: Job[]; costs: JobCost[]; fixedMonthly: number; clientOf: (j: Job) => string; onJob: (id: string) => void }) {
   const results = jobResults(props.months, props.jobs, props.costs, props.fixedMonthly);
   const rows = serviceTotals(results);
   const sum = rows.reduce((s, r) => ({ count: s.count + r.count, revenue: s.revenue + r.revenue, margin: s.margin + r.margin, net: s.net + r.net }), { count: 0, revenue: 0, margin: 0, net: 0 });
   const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
   // Por cliente (Bradesco, Agência Madalena…): tocar num cliente filtra a lista serviço a serviço
-  const [clientFilter, setClientFilter] = useState<string | null>(null);
+  const [clientFilter, setClientFilter] = useState<string | null>(props.initialClient ?? null);
   const byClient = [
     ...results
       .reduce((map, r) => {

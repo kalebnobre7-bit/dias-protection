@@ -3,6 +3,19 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01o",
+    date: "2026-12-01",
+    title: "Financeiro com Resumo",
+    items: [
+      "Nova aba Resumo, a primeira do Financeiro: receita, lucro, margem e ticket médio do mês, com a linha dos últimos 12 meses e a comparação com o mês anterior.",
+      "\"O que os números dizem\": quanto da receita vem dos maiores clientes, quanto é preciso faturar para pagar as despesas, a faixa do Simples, serviços abaixo da meta de margem e gastos acima do normal.",
+      "\"Para onde vai o caixa\": quanto deve sobrar em 30, 60 e 90 dias, com aviso se o caixa for ficar negativo.",
+      "\"Quem me deve\": o que falta receber separado por atraso (em dia, 1 a 30, 31 a 60 e mais de 60 dias).",
+      "Gráficos do ano (dinheiro que entra, custos e lucro; margem contra a meta) e de onde vem a receita, por tipo de serviço e por cliente. Tocar em qualquer coisa abre o detalhe.",
+      "Site e painel sem o \"elástico\" ao rolar além do topo ou do fim da página.",
+    ],
+  },
+  {
     id: "2026-12-01n",
     date: "2026-12-01",
     title: "Painel e links no endereço publicado",
