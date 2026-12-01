@@ -60,9 +60,9 @@ export function SurveyLinks({ jobId, defaultExpiry, agents }: { jobId: string; d
         <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
           <label className="flex items-center gap-2">
             <span className="text-muted">Válido até</span>
-            <input className="input !min-h-9 !w-40" type="date" min={today()} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
+            <input className="input sm:!min-h-9 !w-40" type="date" min={today()} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
           </label>
-          <Button variant="secondary" className="!min-h-9" onClick={create} disabled={!expiresAt}>
+          <Button variant="secondary" className="sm:!min-h-9" onClick={create} disabled={!expiresAt}>
             <IconLink className="size-4" /> Gerar e copiar link
           </Button>
         </div>
@@ -105,10 +105,10 @@ export function SurveyLinks({ jobId, defaultExpiry, agents }: { jobId: string; d
                   </span>
                   {active && (
                     <span className="flex gap-1">
-                      <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => copy(s.id)}>
+                      <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => copy(s.id)}>
                         <IconCopy className="size-4" /> {copied === s.id ? "Copiado" : "Copiar"}
                       </Button>
-                      <Button variant="ghost" className="!min-h-9 !px-3 text-danger" onClick={() => revoke(s)}>
+                      <Button variant="ghost" className="sm:!min-h-9 !px-3 text-danger" onClick={() => revoke(s)}>
                         Revogar
                       </Button>
                     </span>

@@ -67,7 +67,7 @@ function Month(props: {
   const total = new Date(y, m + 1, 0).getDate();
   const today = todayIso();
   const title = new Date(y, m, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  const nav = "grid size-9 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-text";
+  const nav = "grid size-11 sm:size-9 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-text";
 
   return (
     <div>

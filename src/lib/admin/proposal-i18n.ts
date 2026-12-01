@@ -156,9 +156,11 @@ export function docPeriod(p: Pick<Proposal, "period" | "startDate" | "endDate" |
   return rest ? `${range} ${rest.replace("às", "at")}` : range;
 }
 
+const untranslated = (texts: string[]) => [...new Set(texts.map((t) => t.trim()))].filter((t) => t && docText(t, "en") === t);
+
 // Textos livres sem tradução automática: são os campos da aba Inglês
 export function textsToTranslate(p: Proposal): string[] {
-  const texts = [
+  return untranslated([
     p.title,
     p.location,
     docPeriod(p, "en") === p.period ? p.period : "",
@@ -167,9 +169,13 @@ export function textsToTranslate(p: Proposal): string[] {
     ...p.schedule.map((s) => s.activity),
     ...p.paymentTerms.split("\n"),
     ...p.terms.split("\n"),
-    ...riskTexts(p.risk),
-  ].map((t) => t.trim());
-  return [...new Set(texts)].filter((t) => t && docText(t, "en") === t);
+  ]);
+}
+
+// Textos só da análise de risco: a tradução vai em risk.en, porque proposals.en sai no link do cliente
+export function riskTextsToTranslate(p: Proposal): string[] {
+  const shared = new Set(textsToTranslate(p));
+  return untranslated(riskTexts(p.risk)).filter((t) => !shared.has(t));
 }
 
 // Categorias de serviço escolhidas; sem nenhuma, o resumo do escopo

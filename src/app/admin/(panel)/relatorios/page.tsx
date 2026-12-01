@@ -7,7 +7,7 @@ import { EmptyState, PageHeader, PeriodStepper, Section, Segmented, Skeleton } f
 import { serviceTypeName } from "@/lib/admin/catalog";
 import { countsAsRevenue, currentMonth, jobCostTotal, monthlySummary, shiftMonth } from "@/lib/admin/finance";
 import { brl, costCategoryName, formatMonth } from "@/lib/admin/labels";
-import { useTable } from "@/lib/admin/store";
+import { useRemembered, useTable } from "@/lib/admin/store";
 import type { Job, JobCost } from "@/lib/admin/types";
 
 type View = "service" | "client" | "category" | "monthly";
@@ -40,8 +40,8 @@ export default function ReportsPage() {
   const { rows: clients } = useTable("clients");
   const { rows: transactions, loading: txLoading } = useTable("transactions");
   const loading = jobsLoading || costsLoading || txLoading;
-  const [view, setView] = useState<View>("service");
-  const [scope, setScope] = useState<Scope>("month");
+  const [view, setView] = useRemembered<View>("relatorios.visao", ["service", "client", "category", "monthly"]);
+  const [scope, setScope] = useRemembered<Scope>("relatorios.periodo", ["month", "year"]);
   const [month, setMonth] = useState(currentMonth);
 
   // Visão mensal é sempre do ano inteiro

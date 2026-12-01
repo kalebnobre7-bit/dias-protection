@@ -74,7 +74,11 @@ export default function VehiclesPage() {
       {loading ? (
         <Skeleton />
       ) : !rows.length ? (
-        <EmptyState title="Nenhum veículo cadastrado" />
+        <EmptyState
+          title="Nenhum veículo cadastrado"
+          text="Cadastre a frota para escalar nos serviços e montar o PDF de apresentação."
+          action={<Button variant="secondary" onClick={() => setEditing(blank())}>Cadastrar veículo</Button>}
+        />
       ) : (
         <>
           <SearchBox value={query} onChange={setQuery} placeholder="Buscar por modelo, placa ou categoria" />

@@ -143,7 +143,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
         action={
           <Button
             variant="secondary"
-            className="!min-h-9 !px-3"
+            className="sm:!min-h-9 !px-3"
             onClick={() => setProposal("presets", [...s.proposal.presets, { description: "", detail: "", unit: unitList[0] ?? "un.", unitPrice: 0 }])}
           >
             <IconPlus className="size-4" /> Item
@@ -157,7 +157,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
             <li key={n} className="space-y-1 py-1.5">
               <div className="flex flex-wrap items-center gap-1">
                 <input
-                  className={`input ${cell} !min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
+                  className={`input ${cell} sm:!min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
                   value={x.description}
                   onChange={(e) => updatePreset(n, { description: e.target.value })}
                   placeholder="Descrição"
@@ -167,27 +167,27 @@ function SettingsForm({ initial }: { initial: Settings }) {
                   type="button"
                   onClick={() => setProposal("presets", s.proposal.presets.filter((_, i) => i !== n))}
                   aria-label="Remover item do catálogo"
-                  className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
+                  className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
                 >
                   <IconClose className="size-4" />
                 </button>
-                <Select className={`${cell} !min-h-9 !w-auto`} value={x.unit} onChange={(e) => updatePreset(n, { unit: e.target.value })} aria-label="Unidade">
+                <Select className={`${cell} sm:!min-h-9 !w-auto`} value={x.unit} onChange={(e) => updatePreset(n, { unit: e.target.value })} aria-label="Unidade">
                   {[...new Set([...unitList, x.unit])].map((u) => (
                     <option key={u} value={u}>
                       {u}
                     </option>
                   ))}
                 </Select>
-                <MoneyInput value={x.unitPrice} onChange={(v) => updatePreset(n, { unitPrice: v })} label="Valor padrão" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+                <MoneyInput value={x.unitPrice} onChange={(v) => updatePreset(n, { unitPrice: v })} label="Valor padrão" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
               </div>
-              <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={x.detail} onChange={(e) => updatePreset(n, { detail: e.target.value })} placeholder={`Detalhe (ex.: ${dailyDetail(s.costs.dailyHours)})`} aria-label="Detalhe do item" />
+              <input className={`input ${cell} sm:!min-h-8 !text-[0.8125rem]`} value={x.detail} onChange={(e) => updatePreset(n, { detail: e.target.value })} placeholder={`Detalhe (ex.: ${dailyDetail(s.costs.dailyHours)})`} aria-label="Detalhe do item" />
             </li>
           ))}
         </ul>
         <button
           type="button"
           onClick={() => setProposal("presets", DEFAULT_SETTINGS.proposal.presets)}
-          className="mt-3 px-1 text-sm text-muted underline-offset-4 hover:text-silver hover:underline"
+          className="mt-1 min-h-11 px-1 text-sm text-muted underline-offset-4 hover:text-silver hover:underline sm:mt-3 sm:min-h-0"
         >
           Restaurar catálogo padrão
         </button>
@@ -252,7 +252,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       <Section
         title="Categorias de custo dos serviços"
         action={
-          <Button variant="secondary" className="!min-h-9 !px-3" onClick={() => editCats([...cats, { name: "", from: null }])}>
+          <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={() => editCats([...cats, { name: "", from: null }])}>
             <IconPlus className="size-4" /> Categoria
           </Button>
         }
@@ -264,7 +264,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           {cats.map((c, n) => (
             <li key={n} className="flex items-center gap-2">
               <input
-                className="input !min-h-9"
+                className="input sm:!min-h-9"
                 value={c.name}
                 onChange={(e) => editCats(cats.map((x, i) => (i === n ? { ...x, name: e.target.value } : x)))}
                 placeholder="Ex.: Hospedagem"
@@ -274,7 +274,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
                 type="button"
                 onClick={() => editCats(cats.filter((_, i) => i !== n))}
                 aria-label="Remover categoria"
-                className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
               >
                 <IconClose className="size-4" />
               </button>

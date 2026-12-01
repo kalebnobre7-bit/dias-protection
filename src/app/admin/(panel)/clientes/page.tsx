@@ -162,7 +162,7 @@ function ClientSheet(props: { client: Client; isNew: boolean; history: Job[]; on
       <Section
         title="Representantes do cliente"
         action={
-          <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => set("representatives", [...c.representatives, { id: newId(), name: "", role: "", contact: "" }])}>
+          <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => set("representatives", [...c.representatives, { id: newId(), name: "", role: "", contact: "" }])}>
             <IconPlus className="size-4" /> Adicionar
           </Button>
         }
@@ -177,7 +177,7 @@ function ClientSheet(props: { client: Client; isNew: boolean; history: Job[]; on
                     type="button"
                     onClick={() => set("representatives", c.representatives.filter((x) => x.id !== r.id))}
                     aria-label="Remover representante"
-                    className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                    className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
                   >
                     <IconClose className="size-4" />
                   </button>
@@ -228,7 +228,7 @@ function ClientSheet(props: { client: Client; isNew: boolean; history: Job[]; on
           title={`Histórico · ${brl.format(billed)}`}
           action={
             history.some((j) => j.status === "done") && !dirty ? (
-              <Link href={`/admin/clientes/relatorio?id=${c.id}`} className={`${buttonClass("secondary")} !min-h-9 !px-3`}>
+              <Link href={`/admin/clientes/relatorio?id=${c.id}`} className={`${buttonClass("secondary")} sm:!min-h-9 !px-3`}>
                 Relatório
               </Link>
             ) : undefined

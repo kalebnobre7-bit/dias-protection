@@ -72,7 +72,7 @@ export function FreelanceForm({ onAdded, kind = "agent" }: { onAdded: (id: strin
 
   if (!open)
     return (
-      <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setOpen(true)}>
+      <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => setOpen(true)}>
         <IconUserPlus className="size-4" /> {driver ? "Adicionar motorista avulso" : "Adicionar avulso (freelancer)"}
       </Button>
     );

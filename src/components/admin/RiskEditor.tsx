@@ -10,7 +10,7 @@ import type { Risk, RiskLevel, RiskScore, RiskSupportKind } from "@/lib/admin/ty
 type ListKey = "threats" | "places" | "routes" | "support" | "codes" | "revisions";
 
 const SCORES: RiskScore[] = [1, 2, 3];
-const small = `input ${cell} !min-h-9`;
+const small = `input ${cell} sm:!min-h-9`;
 
 // Nível com a cor da escala (bolinha + texto)
 function LevelTag({ level }: { level: RiskLevel }) {
@@ -24,7 +24,7 @@ function LevelTag({ level }: { level: RiskLevel }) {
 
 function LevelSelect(props: { value: RiskLevel; onChange: (v: RiskLevel) => void; label: string }) {
   return (
-    <Select className="!min-h-9 !w-auto !py-1 !text-[0.875rem]" value={props.value} onChange={(e) => props.onChange(e.target.value as RiskLevel)} aria-label={props.label}>
+    <Select className="sm:!min-h-9 !w-auto !py-1 !text-[0.875rem]" value={props.value} onChange={(e) => props.onChange(e.target.value as RiskLevel)} aria-label={props.label}>
       {RISK_LEVELS.map((l) => (
         <option key={l} value={l}>
           {riskLevelLabel.pt[l]}
@@ -36,7 +36,7 @@ function LevelSelect(props: { value: RiskLevel; onChange: (v: RiskLevel) => void
 
 function RemoveButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger">
+    <button type="button" onClick={onClick} aria-label={label} className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger">
       <IconClose className="size-4" />
     </button>
   );
@@ -44,7 +44,7 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
 
 function AddButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button variant="secondary" className="!min-h-9 !px-3" onClick={onClick}>
+    <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={onClick}>
       <IconPlus className="size-4" /> {children}
     </Button>
   );
@@ -97,7 +97,7 @@ export function RiskEditor({ value, onChange }: { value: Risk; onChange: (v: Ris
                     <label key={k} className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
                       {k === "likelihood" ? "Probabilidade" : "Impacto"}
                       <Select
-                        className="!min-h-9 !w-auto !py-1 !text-[0.875rem]"
+                        className="sm:!min-h-9 !w-auto !py-1 !text-[0.875rem]"
                         value={x[k]}
                         onChange={(e) => patch("threats", x.id, { [k]: Number(e.target.value) as RiskScore })}
                       >
@@ -180,7 +180,7 @@ export function RiskEditor({ value, onChange }: { value: Risk; onChange: (v: Ris
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                   <Select
-                    className="!min-h-9 !w-auto !py-1 !text-[0.875rem]"
+                    className="sm:!min-h-9 !w-auto !py-1 !text-[0.875rem]"
                     value={x.alternative ? "alt" : "main"}
                     onChange={(e) => patch("routes", x.id, { alternative: e.target.value === "alt" })}
                     aria-label="Tipo de rota"
@@ -224,7 +224,7 @@ export function RiskEditor({ value, onChange }: { value: Risk; onChange: (v: Ris
               <li key={x.id} className="space-y-1 py-2">
                 <div className="flex flex-wrap items-center gap-1">
                   <Select
-                    className="!min-h-9 !w-auto !py-1 !text-[0.875rem]"
+                    className="sm:!min-h-9 !w-auto !py-1 !text-[0.875rem]"
                     value={x.kind}
                     onChange={(e) => patch("support", x.id, { kind: e.target.value as RiskSupportKind })}
                     aria-label="Tipo de apoio"

@@ -3,6 +3,20 @@ export type ChangelogEntry = { id: string; date: string; title: string; items: s
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01i",
+    date: "2026-12-01",
+    title: "Painel mais confortável no celular",
+    items: [
+      "Botões, abas, setas e campos maiores no celular (fáceis de tocar com o dedo); no computador seguem do mesmo tamanho.",
+      "Menu lateral e janelas fecham com Esc; se a internet cair, aparece um aviso com botão Recarregar em vez da tela ficar vazia.",
+      "Serviços, Propostas, Financeiro e Relatórios lembram o último filtro escolhido neste aparelho.",
+      "Início e Financeiro: embaixo da receita e do lucro, quanto foi no mês anterior. Listas vazias mostram o próximo passo (registrar serviço, cadastrar veículo…).",
+      "Proposta, currículo, risco e WhatsApp abrem direto no iPhone depois de salvar; datas de hoje seguem o horário de Brasília.",
+      "Aba Inglês: a tradução da análise de risco fica guardada só na análise, sem ir junto no link do cliente.",
+      "Login mostra Entrando… e avisa quando está sem internet.",
+    ],
+  },
+  {
     id: "2026-12-01h",
     date: "2026-12-01",
     title: "Análise de risco completa",

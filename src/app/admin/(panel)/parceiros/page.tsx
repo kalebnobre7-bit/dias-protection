@@ -44,7 +44,11 @@ export default function PartnersPage() {
       {loading ? (
         <Skeleton />
       ) : !rows.length ? (
-        <EmptyState title="Nenhum parceiro cadastrado" />
+        <EmptyState
+          title="Nenhum parceiro cadastrado"
+          text="Cadastre fornecedores, locadoras e freelancers para lançar os custos dos serviços."
+          action={<Button variant="secondary" onClick={() => setEditing(blank())}>Cadastrar parceiro</Button>}
+        />
       ) : (
         <>
           <SearchBox value={query} onChange={setQuery} placeholder="Buscar por nome, tipo ou contato" />

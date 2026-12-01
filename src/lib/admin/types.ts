@@ -212,6 +212,7 @@ export type Risk = {
   preparedBy: string;
   approvedBy: string;
   distribution: string; // quem recebe o documento, um por linha
+  en: Record<string, string>; // traduções da análise; ficam aqui porque proposals.en sai no link do cliente
 };
 
 // Proposta comercial / orçamento. Vira documento A4 em /admin/propostas/documento?id=…

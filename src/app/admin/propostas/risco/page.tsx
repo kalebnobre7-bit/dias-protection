@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { DocBrandHeader, DocLabel, DocSheet, DocShell as Shell } from "@/components/admin/doc";
+import { today } from "@/components/admin/ShareLinks";
 import { localContent } from "@/data/content";
 import { useSession } from "@/lib/admin/auth";
 import { formatDateLong } from "@/lib/admin/labels";
@@ -151,8 +152,10 @@ export default function RiskDocumentPage() {
   const team = p.agentIds.map((x) => agents.find((a) => a.id === x)).filter((a) => a !== undefined);
   const lang: DocLang = langChoice ?? (client?.language === "en" ? "en" : "pt");
   const t = LABELS[lang];
-  const tx = (text: string) => docText(text, lang, p.en);
-  const threatName = (text: string) => (lang === "en" && THREAT_PRESETS[text] && !p.en[text] ? THREAT_PRESETS[text] : tx(text));
+  // Traduções da análise (risk.en) e, para textos iguais aos da proposta, as da proposta
+  const en = { ...p.en, ...risk.en };
+  const tx = (text: string) => docText(text, lang, en);
+  const threatName = (text: string) => (lang === "en" && THREAT_PRESETS[text] && !en[text] ? THREAT_PRESETS[text] : tx(text));
   const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
   const threats = risk.threats.filter((x) => x.threat.trim());
   const places = risk.places.filter((x) => x.name.trim());
@@ -213,7 +216,7 @@ export default function RiskDocumentPage() {
       <DocSheet>
         <DocBrandHeader kind={t.kind}>
           <p className="mt-2 text-[0.8125rem] text-[#141922]/65">
-            {t.issuedOn} {docDate(current?.date || new Date().toISOString().slice(0, 10), lang)}
+            {t.issuedOn} {docDate(current?.date || today(), lang)}
           </p>
           {current && (
             <p className="mt-0.5 text-[0.8125rem] text-[#141922]/65">
@@ -521,7 +524,7 @@ export default function RiskDocumentPage() {
         </footer>
       </DocSheet>
       <p className="mx-auto mt-6 max-w-[210mm] text-center text-xs text-muted print:hidden">
-        Gerado em {formatDateLong(new Date().toISOString())}. Na janela de impressão, escolha “Salvar como PDF” e desative cabeçalhos e rodapés.
+        Gerado em {formatDateLong(today())}. Na janela de impressão, escolha “Salvar como PDF” e desative cabeçalhos e rodapés.
       </p>
     </Shell>
   );

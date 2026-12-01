@@ -45,7 +45,7 @@ export default function ChangelogPage() {
             // Botão só na primeira entrada de cada dia: copia o resumo do dia inteiro
             action={
               CHANGELOG[i - 1]?.date !== entry.date && (
-                <Button variant="secondary" className="!min-h-8 shrink-0 !px-3 !text-[0.8125rem]" onClick={() => copy(entry.date)}>
+                <Button variant="secondary" className="sm:!min-h-8 shrink-0 !px-3 !text-[0.8125rem]" onClick={() => copy(entry.date)}>
                   {copied === entry.date ? "Copiado" : "Copiar p/ WhatsApp"}
                 </Button>
               )

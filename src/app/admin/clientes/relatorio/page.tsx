@@ -159,11 +159,11 @@ export default function ClientReportPage() {
           </Link>
           <label className="flex items-center gap-2 text-[0.875rem] text-muted">
             De
-            <input type="date" className="input !min-h-9 !w-auto" value={from} onChange={(e) => setPeriod("de", e.target.value)} />
+            <input type="date" className="input sm:!min-h-9 !w-auto" value={from} onChange={(e) => setPeriod("de", e.target.value)} />
           </label>
           <label className="flex items-center gap-2 text-[0.875rem] text-muted">
             até
-            <input type="date" className="input !min-h-9 !w-auto" value={to} onChange={(e) => setPeriod("ate", e.target.value)} />
+            <input type="date" className="input sm:!min-h-9 !w-auto" value={to} onChange={(e) => setPeriod("ate", e.target.value)} />
           </label>
           <div className="inline-flex gap-x-1" role="group" aria-label="Idioma do relatório">
             {(["pt", "en"] as const).map((l) => (

@@ -75,9 +75,9 @@ export function JobShifts(props: {
                   return (
                     <div key={g.value} className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
                       {g.label && <span className="w-20 text-muted">{g.label}</span>}
-                      <input className={`input ${cell} !min-h-9 !w-28`} type="time" aria-label={`Entrada ${g.label} ${date}`} value={s?.start ?? ""} onChange={(e) => setShift(date, g.value, { start: e.target.value })} />
+                      <input className={`input ${cell} sm:!min-h-9 !w-28`} type="time" aria-label={`Entrada ${g.label} ${date}`} value={s?.start ?? ""} onChange={(e) => setShift(date, g.value, { start: e.target.value })} />
                       <span className="text-muted">às</span>
-                      <input className={`input ${cell} !min-h-9 !w-28`} type="time" aria-label={`Saída ${g.label} ${date}`} value={s?.end ?? ""} onChange={(e) => setShift(date, g.value, { end: e.target.value })} />
+                      <input className={`input ${cell} sm:!min-h-9 !w-28`} type="time" aria-label={`Saída ${g.label} ${date}`} value={s?.end ?? ""} onChange={(e) => setShift(date, g.value, { end: e.target.value })} />
                       {hours > 0 && (
                         <span className="num text-muted">
                           {hoursText(hours)}
@@ -102,7 +102,7 @@ export function JobShifts(props: {
                   <li key={r.key} className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
                     <span className="min-w-[8rem] flex-1">{r.label}</span>
                     <span className="num text-muted">{hoursText(r.hours)} ×</span>
-                    <MoneyInput value={r.rate} onChange={(v) => setRates({ ...rates, [r.key]: v })} label={`Valor da hora de ${r.label}`} className="!w-28 [&>input]:!min-h-9" />
+                    <MoneyInput value={r.rate} onChange={(v) => setRates({ ...rates, [r.key]: v })} label={`Valor da hora de ${r.label}`} className="!w-28 sm:[&>input]:!min-h-9" />
                     <span className="num w-24 text-right">{r.rate > 0 ? brl.format(r.hours * r.rate) : "sem valor/h"}</span>
                   </li>
                 ))}
@@ -121,7 +121,7 @@ export function JobShifts(props: {
                 </span>
                 <Button
                   variant="ghost"
-                  className="!min-h-9 !px-3"
+                  className="sm:!min-h-9 !px-3"
                   onClick={() => {
                     props.onAddPrice(charge);
                     setCharge(null);

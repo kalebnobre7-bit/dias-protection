@@ -7,12 +7,12 @@ import { Plus as IconPlus, Repeat as IconFixed, Tags as IconTags, X as IconClose
 import { DataTable } from "@/components/admin/DataTable";
 import { DateTile, MoneyInput } from "@/components/admin/job-bits";
 import { MonthStats, type MonthDetail } from "@/components/admin/MonthStats";
-import { cell, Badge, Button, DeleteButton, EmptyState, Field, List, PageHeader, PeriodStepper, Row, Section, Select, Segmented, Sheet, Skeleton, Stat, statStrip, Switch, TextArea, useForm } from "@/components/admin/ui";
+import { cell, Badge, Button, buttonClass, DeleteButton, EmptyState, Field, List, PageHeader, PeriodStepper, Row, Section, Select, Segmented, Sheet, Skeleton, Stat, statStrip, Switch, TextArea, useForm } from "@/components/admin/ui";
 import { jobServiceNames, serviceTypeName } from "@/lib/admin/catalog";
 import { cashBalance, cashMonth, categoryByClient, categoryTotals, countsAsRevenue, currentMonth, jobCostTotal, jobResults, monthlySummary, monthOf, periodMonths, serviceTotals, shiftMonth, type CategoryTotal, type JobResult, type MonthSummary } from "@/lib/admin/finance";
 import { brl, clientLine, costCategoryName, formatDate, formatDateTime, formatMonth, jobDatesText, jobDayCount, percent } from "@/lib/admin/labels";
 import { useSettings } from "@/lib/admin/settings";
-import { newId, repo, useTable } from "@/lib/admin/store";
+import { newId, repo, useRemembered, useTable } from "@/lib/admin/store";
 import type { FinanceCategory, FixedCost, Job, JobCost, Settings, Transaction } from "@/lib/admin/types";
 
 type View = "month" | "service" | "cash" | "dre";
@@ -36,8 +36,8 @@ export default function FinancePage() {
   const loading = jobsLoading || costsLoading || txLoading || settingsLoading;
   const { rows: categories } = useTable("financeCategories");
   const [month, setMonth] = useState(currentMonth);
-  const [view, setView] = useState<View>("month");
-  const [range, setRange] = useState<Range>("month");
+  const [view, setView] = useRemembered<View>("financeiro.visao", ["month", "service", "cash", "dre"]);
+  const [range, setRange] = useRemembered<Range>("financeiro.periodo", ["month", "semester", "year"]);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [managing, setManaging] = useState(false);
   const [detail, setDetail] = useState<MonthDetail | null>(null);
@@ -77,7 +77,7 @@ export default function FinancePage() {
     description: "",
     category: "",
     amount: 0,
-    date: m === currentMonth() ? new Date().toISOString().slice(0, 10) : `${m}-01`,
+    date: m === currentMonth() ? new Date().toLocaleDateString("sv-SE") : `${m}-01`,
     paid: true,
     createdAt: new Date().toISOString(),
   });
@@ -142,7 +142,7 @@ export default function FinancePage() {
             <Stat label="Capital em caixa" value={brl.format(cash)} tone={cash < 0 ? "bad" : "default"} onClick={() => setCashOpen(true)} />
             <Stat label={`Imposto (${percent.format(summary.taxRate)})`} value={brl.format(summary.tax)} tone="muted" />
           </div>
-          <MonthStats summary={summary} onOpen={setDetail} />
+          <MonthStats summary={summary} previous={monthlySummary(shiftMonth(month, -1), jobs, costs, transactions)} onOpen={setDetail} />
           <p className="mt-3 px-1 text-[0.8125rem] text-muted">
             Receita e custos consideram serviços agendados e concluídos do mês. Orçamentos e cancelados ficam de fora.
           </p>
@@ -194,12 +194,12 @@ export default function FinancePage() {
                       subtitle={`${jobServiceNames(j)} · ${jobDatesText(j)}`}
                       trailing={
                         <span className="flex flex-col items-end gap-1">
-                          <span className="flex gap-4 sm:gap-8">
-                            <span className="flex flex-col items-end">
+                          <span className="flex flex-col items-end gap-0.5 sm:flex-row sm:gap-8">
+                            <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-end sm:gap-0">
                               <span className="text-[0.75rem] text-muted">Total a receber</span>
                               <span className="num font-medium">{brl.format(j.price)}</span>
                             </span>
-                            <span className="flex flex-col items-end">
+                            <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-end sm:gap-0">
                               <span className="text-[0.75rem] text-muted">Lucro</span>
                               <span className={`num font-medium ${profit < 0 ? "text-danger" : ""}`}>{brl.format(profit)}</span>
                             </span>
@@ -212,7 +212,7 @@ export default function FinancePage() {
                 })}
               </List>
             ) : (
-              <EmptyState title="Nenhum serviço neste mês" />
+              <EmptyState title="Nenhum serviço neste mês" text="O financeiro se monta com os serviços registrados." action={<Link href="/admin/servicos?novo=1" className="link-chevron min-h-11 text-sm">Registrar serviço</Link>} />
             )}
           </Section>
 
@@ -232,13 +232,13 @@ export default function FinancePage() {
             className="mt-10"
             action={
               <div className="flex gap-1">
-                <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setFixedOpen(true)}>
+                <Button variant="ghost" className="min-w-11 sm:!min-h-9 !px-3" onClick={() => setFixedOpen(true)}>
                   <IconFixed className="size-4" /> <span className="max-sm:sr-only">Custos fixos</span>
                 </Button>
-                <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setManaging(true)}>
+                <Button variant="ghost" className="min-w-11 sm:!min-h-9 !px-3" onClick={() => setManaging(true)}>
                   <IconTags className="size-4" /> <span className="max-sm:sr-only">Categorias</span>
                 </Button>
-                <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setEditing(blank())}>
+                <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => setEditing(blank())}>
                   <IconPlus className="size-4" /> Novo lançamento
                 </Button>
               </div>
@@ -402,7 +402,7 @@ function JobSummarySheet({ job: j, title, costs, result, onClose }: { job: Job; 
       onClose={onClose}
       title={title}
       footer={
-        <Link href={`/admin/servicos?id=${j.id}`} className="ml-auto inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-[0.9375rem] hover:border-silver">
+        <Link href={`/admin/servicos?id=${j.id}`} className={`ml-auto ${buttonClass("secondary")}`}>
           Editar serviço
         </Link>
       }
@@ -457,8 +457,7 @@ function JobSummarySheet({ job: j, title, costs, result, onClose }: { job: Job; 
 
 // Saldo informado à mão; depois dessa data o que for marcado como pago atualiza o caixa
 function CashSheet({ settings, onClose }: { settings: Settings; onClose: () => void }) {
-  const today = new Date().toISOString().slice(0, 10);
-  const { value, set, dirty } = useForm({ ...settings.finance, cashDate: settings.finance.cashDate || today });
+  const { value, set, dirty } = useForm({ ...settings.finance, cashDate: settings.finance.cashDate || new Date().toLocaleDateString("sv-SE") });
   const [error, setError] = useState("");
   const save = async () => {
     try {
@@ -568,7 +567,7 @@ function FixedCostsSheet(props: { settings: Settings; month: string; transaction
                 type="button"
                 onClick={() => set("fixed", value.fixed.filter((x) => x.id !== f.id))}
                 aria-label="Remover custo fixo"
-                className="ml-auto grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                className="ml-auto grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
               >
                 <IconClose className="size-4" />
               </button>
@@ -669,7 +668,7 @@ function ServiceView(props: { months: string[]; single: boolean; jobs: Job[]; co
             ))}
           </List>
         ) : (
-          <EmptyState title={props.single ? "Nenhum serviço neste mês" : "Nenhum serviço no período"} />
+          <EmptyState title={props.single ? "Nenhum serviço neste mês" : "Nenhum serviço no período"} action={<Link href="/admin/servicos?novo=1" className="link-chevron min-h-11 text-sm">Registrar serviço</Link>} />
         )}
       </Section>
 
@@ -709,12 +708,12 @@ function ServiceView(props: { months: string[]; single: boolean; jobs: Job[]; co
                 title={props.clientOf(r.job)}
                 subtitle={`${jobServiceNames(r.job)} · ${jobDatesText(r.job)}`}
                 trailing={
-                  <span className="flex gap-4 sm:gap-8">
-                    <span className="flex flex-col items-end">
+                  <span className="flex flex-col items-end gap-0.5 sm:flex-row sm:gap-8">
+                    <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-end sm:gap-0">
                       <span className="text-[0.75rem] text-muted">Receita</span>
                       <span className="num font-medium">{brl.format(r.job.price)}</span>
                     </span>
-                    <span className="flex flex-col items-end">
+                    <span className="flex items-baseline gap-1.5 sm:flex-col sm:items-end sm:gap-0">
                       <span className="text-[0.75rem] text-muted">Líquido</span>
                       <span className={`num font-medium ${r.net < 0 ? "text-danger" : ""}`}>{brl.format(r.net)}</span>
                     </span>
@@ -879,7 +878,7 @@ function MonthNoteSheet(props: { month: string; settings: Settings; transactions
       <Section
         title="Lançamentos do mês"
         action={
-          <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => edit(null)}>
+          <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => edit(null)}>
             <IconPlus className="size-4" /> Novo lançamento
           </Button>
         }
@@ -1006,7 +1005,7 @@ function TransactionSheet(props: { tx: Transaction; isNew: boolean; categories: 
         <Field label="Nova categoria">
           <div className="flex gap-2">
             <input
-              className="input"
+              className="input min-w-0 flex-1"
               value={newCat}
               onChange={(e) => setNewCat(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && createCategory()}

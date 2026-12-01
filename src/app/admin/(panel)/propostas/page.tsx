@@ -39,7 +39,7 @@ import { proposalServiceName, proposalServiceOptions, vehicleCategoryName } from
 import { available, brl, byRank, formatDate, proposalStatusLabel, proposalStatusTone, starsText } from "@/lib/admin/labels";
 import { currentMonth, taxSuggestion } from "@/lib/admin/finance";
 import { blankPricing, CALC_PRICING_KEY, normalizePricing, pricingJobCosts, syncPricingItems } from "@/lib/admin/pricing";
-import { textsToTranslate } from "@/lib/admin/proposal-i18n";
+import { riskTextsToTranslate, textsToTranslate } from "@/lib/admin/proposal-i18n";
 import { blankRisk, normalizeRisk } from "@/lib/admin/risk";
 import {
   blankProposal,
@@ -59,7 +59,7 @@ import {
   scopeSummary,
 } from "@/lib/admin/proposals";
 import { useSettings } from "@/lib/admin/settings";
-import { newId, repo, useTable } from "@/lib/admin/store";
+import { newId, openAfter, repo, useRemembered, useTable } from "@/lib/admin/store";
 import { clientScoreText, clientScores } from "@/lib/admin/survey";
 import type { Job, JobCost, Pricing, Proposal, ProposalItem, ProposalStatus, ScheduleItem, SiteRequest } from "@/lib/admin/types";
 import { whatsappUrl } from "@/lib/order";
@@ -95,7 +95,7 @@ export default function ProposalsPage() {
     setEditing(proposalFromRequest(r, newId(), rows, settings.proposal, settings.costs.dailyHours));
   };
   const archive = (r: SiteRequest) => repo.upsert("siteRequests", { ...r, status: "archived" }).catch(() => window.alert("Não foi possível arquivar."));
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useRemembered<Filter>("propostas.filtro", ["all", "open", "accepted", "declined", "expired"]);
   const [query, setQuery] = useState("");
 
   // Atalhos: /admin/propostas?nova=1, ?id=<proposalId> (vem do Início) e ?deServico=<jobId> (vem do serviço em orçamento)
@@ -169,11 +169,11 @@ export default function ProposalsPage() {
                 }
                 subtitle={[r.payload.order.company, r.payload.contact?.phone, r.payload.contact?.email, r.payload.order.date && formatDate(r.payload.order.date), r.payload.order.origin].filter(Boolean).join(" · ")}
                 trailing={
-                  <span className="flex items-center gap-1">
-                    <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => archive(r)}>
+                  <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
+                    <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => archive(r)}>
                       Arquivar
                     </Button>
-                    <Button variant="secondary" className="!min-h-9 !px-3" onClick={() => fromRequest(r)}>
+                    <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={() => fromRequest(r)}>
                       Criar proposta
                     </Button>
                   </span>
@@ -383,28 +383,30 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
   };
 
   // Salva e abre o documento em outra aba (comercial ou serviço fechado)
-  const openDocument = async (closed: boolean) => {
-    const saved = await persist();
-    if (saved)
-      window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/documento?id=${saved.id}${closed ? "&modo=fechado" : ""}`, "_blank", "noopener");
-  };
+  const openDocument = (closed: boolean) =>
+    openAfter(async () => {
+      const saved = await persist();
+      return saved ? `${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/documento?id=${saved.id}${closed ? "&modo=fechado" : ""}` : null;
+    });
 
   // Salva e abre a análise de risco (documento A4 interno)
-  const openRisk = async () => {
-    const saved = await persist();
-    if (saved) window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/risco?id=${saved.id}`, "_blank", "noopener");
-  };
+  const openRisk = () =>
+    openAfter(async () => {
+      const saved = await persist();
+      return saved ? `${process.env.NEXT_PUBLIC_BASE_PATH}/admin/propostas/risco?id=${saved.id}` : null;
+    });
 
   // Salva como "Enviada" e abre o WhatsApp do cliente com o resumo
-  const sendWhatsApp = async () => {
-    const saved = await persist({ status: p.status === "draft" ? "sent" : p.status });
-    if (!saved) return;
-    set("status", saved.status);
-    const phone = onlyDigits(client?.phone ?? "");
-    // número com "+" (estrangeiro) já vem com DDI
-    const target = phone ? (phone.length <= 11 && !client?.phone.startsWith("+") ? `55${phone}` : phone) : "";
-    window.open(target ? whatsappUrl(target, text) : `https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  };
+  const sendWhatsApp = () =>
+    openAfter(async () => {
+      const saved = await persist({ status: p.status === "draft" ? "sent" : p.status });
+      if (!saved) return null;
+      set("status", saved.status);
+      const phone = onlyDigits(client?.phone ?? "");
+      // número com "+" (estrangeiro) já vem com DDI
+      const target = phone ? (phone.length <= 11 && !client?.phone.startsWith("+") ? `55${phone}` : phone) : "";
+      return target ? whatsappUrl(target, text) : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    });
 
   const copy = async () => {
     try {
@@ -569,7 +571,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                       type="button"
                       onClick={() => set("guards", Math.max(1, p.guards - 1))}
                       aria-label="Menos um segurança"
-                      className="grid size-9 place-items-center rounded-md border border-line-strong hover:border-silver"
+                      className="grid size-11 sm:size-9 place-items-center rounded-md border border-line-strong hover:border-silver"
                     >
                       <IconMinus className="size-4" />
                     </button>
@@ -578,7 +580,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                       type="button"
                       onClick={() => set("guards", Math.min(30, p.guards + 1))}
                       aria-label="Mais um segurança"
-                      className="grid size-9 place-items-center rounded-md border border-line-strong hover:border-silver"
+                      className="grid size-11 sm:size-9 place-items-center rounded-md border border-line-strong hover:border-silver"
                     >
                       <IconPlus className="size-4" />
                     </button>
@@ -601,7 +603,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
         <Section
           title="Cronograma (opcional)"
           action={
-            <Button variant="secondary" className="!min-h-9 !px-3" onClick={addScheduleLine}>
+            <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={addScheduleLine}>
               <IconPlus className="size-4" /> Linha
             </Button>
           }
@@ -610,10 +612,10 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
             <ul className="mb-4 divide-y divide-line border-y border-line">
               {p.schedule.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-1 py-1.5">
-                  <input type="date" className={`input ${cell} !min-h-9 !w-auto`} value={s.date} onChange={(e) => updateScheduleLine(s.id, { date: e.target.value })} aria-label="Data" />
-                  <input type="time" className={`input ${cell} !min-h-9 !w-auto`} value={s.time} onChange={(e) => updateScheduleLine(s.id, { time: e.target.value })} aria-label="Horário" />
+                  <input type="date" className={`input ${cell} sm:!min-h-9 !w-auto`} value={s.date} onChange={(e) => updateScheduleLine(s.id, { date: e.target.value })} aria-label="Data" />
+                  <input type="time" className={`input ${cell} sm:!min-h-9 !w-auto`} value={s.time} onChange={(e) => updateScheduleLine(s.id, { time: e.target.value })} aria-label="Horário" />
                   <input
-                    className={`input ${cell} !min-h-9 min-w-[10rem] flex-1`}
+                    className={`input ${cell} sm:!min-h-9 min-w-[10rem] flex-1`}
                     value={s.activity}
                     onChange={(e) => updateScheduleLine(s.id, { activity: e.target.value })}
                     placeholder="Atividade (ex.: recepção no aeroporto GRU)"
@@ -623,7 +625,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                     type="button"
                     onClick={() => set("schedule", p.schedule.filter((x) => x.id !== s.id))}
                     aria-label="Remover linha do cronograma"
-                    className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                    className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
                   >
                     <IconClose className="size-4" />
                   </button>
@@ -640,7 +642,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
           title="Itens"
           action={
             <Select
-              className="!min-h-9 !w-auto min-w-0 !py-1 !text-[0.875rem]"
+              className="sm:!min-h-9 !w-auto min-w-0 !py-1 !text-[0.875rem]"
               value={preset}
               onChange={(e) => addItem(e.target.value)}
               aria-label="Adicionar item do catálogo"
@@ -659,7 +661,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
           {scopeItems(p, settings.costs.dailyHours).length > 0 && !p.pricing && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
               <span className="text-[0.875rem] text-muted">Serviço: {scopeSummary(p)}</span>
-              <Button variant="secondary" className="!min-h-9 !px-3" onClick={() => set("items", mergeScopeItems(p, newId, settings.costs.dailyHours))}>
+              <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={() => set("items", mergeScopeItems(p, newId, settings.costs.dailyHours))}>
                 <IconMagic className="size-4" /> {p.items.length ? "Refazer itens do serviço" : "Gerar itens do serviço"}
               </Button>
             </div>
@@ -671,7 +673,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                 <li key={i.id} className="space-y-1 py-1.5">
                   <div className="flex flex-wrap items-center gap-1">
                     <input
-                      className={`input ${cell} !min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
+                      className={`input ${cell} sm:!min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
                       value={i.description}
                       onChange={(e) => updateItem(i.id, { description: e.target.value })}
                       placeholder="Descrição"
@@ -681,12 +683,12 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                       type="button"
                       onClick={() => removeItem(i.id)}
                       aria-label="Remover item"
-                      className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
+                      className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
                     >
                       <IconClose className="size-4" />
                     </button>
-                    <NumberInput value={i.qty} onChange={(v) => updateItem(i.id, { qty: v ?? 0 })} fallback={0} digits={3} label="Quantidade" className={`${cellChild} [&>input]:!min-h-9`} />
-                    <Select className={`${cell} !min-h-9 !w-auto`} value={i.unit} onChange={(e) => updateItem(i.id, { unit: e.target.value })} aria-label="Unidade">
+                    <NumberInput value={i.qty} onChange={(v) => updateItem(i.id, { qty: v ?? 0 })} fallback={0} digits={3} label="Quantidade" className={`${cellChild} sm:[&>input]:!min-h-9`} />
+                    <Select className={`${cell} sm:!min-h-9 !w-auto`} value={i.unit} onChange={(e) => updateItem(i.id, { unit: e.target.value })} aria-label="Unidade">
                       {[...new Set([...units, i.unit])].map((u) => (
                         <option key={u} value={u}>
                           {u}
@@ -697,10 +699,10 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
                     <span className="hidden text-sm text-muted sm:inline" aria-hidden>
                       ×
                     </span>
-                    <MoneyInput value={i.unitPrice} onChange={(v) => updateItem(i.id, { unitPrice: v })} label="Valor unitário" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+                    <MoneyInput value={i.unitPrice} onChange={(v) => updateItem(i.id, { unitPrice: v })} label="Valor unitário" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
                     <span className="num ml-auto w-24 shrink-0 text-right text-sm font-medium">{brl.format(itemTotal(i))}</span>
                   </div>
-                  <input className={`input ${cell} !min-h-8 !text-[0.8125rem]`} value={i.detail} onChange={(e) => updateItem(i.id, { detail: e.target.value })} placeholder={`Detalhe (ex.: 2 agentes · até ${settings.costs.dailyHours}h)`} aria-label="Detalhe do item" />
+                  <input className={`input ${cell} sm:!min-h-8 !text-[0.8125rem]`} value={i.detail} onChange={(e) => updateItem(i.id, { detail: e.target.value })} placeholder={`Detalhe (ex.: 2 agentes · até ${settings.costs.dailyHours}h)`} aria-label="Detalhe do item" />
                 </li>
               ))}
             </ul>
@@ -794,6 +796,15 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
               <TextArea rows={2} value={p.en[text] ?? ""} onChange={(e) => set("en", { ...p.en, [text]: e.target.value })} />
             </Field>
           ))}
+          {p.risk &&
+            riskTextsToTranslate(p).map((text) => {
+              const risk = normalizeRisk(p.risk ?? {});
+              return (
+                <Field key={`risk-${text}`} label={text} hint="Análise de risco (interna)">
+                  <TextArea rows={2} value={risk.en[text] ?? ""} onChange={(e) => set("risk", { ...risk, en: { ...risk.en, [text]: e.target.value } })} />
+                </Field>
+              );
+            })}
         </div>
       )}
 

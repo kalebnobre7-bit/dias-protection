@@ -188,13 +188,14 @@ export const statStrip = {
   4: "grid grid-cols-2 border-y border-line lg:grid-cols-4 [&>*]:border-line [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+2)]:border-l lg:[&>*:nth-child(n+3)]:border-t-0",
 } as const;
 
-export function Stat(props: { label: string; value: string; tone?: "default" | "good" | "bad" | "muted"; onClick?: () => void }) {
+export function Stat(props: { label: string; value: string; tone?: "default" | "good" | "bad" | "muted"; hint?: string; onClick?: () => void }) {
   const tone = { default: "text-text", good: "text-[#8fd6a5]", bad: "text-danger", muted: "text-silver" }[props.tone ?? "default"];
   const content = (
     <>
       <span className="block text-[0.8125rem] text-muted">{props.label}</span>
       {/* Fonte acompanha a largura do card (cqi), não da tela: valor cabe com a barra lateral aberta */}
       <span className={`num mt-1 block truncate text-[clamp(0.9375rem,11cqi,1.375rem)] font-semibold tracking-[-0.02em] ${tone}`}>{props.value}</span>
+      {props.hint && <span className="mt-0.5 block truncate text-[0.75rem] text-muted">{props.hint}</span>}
     </>
   );
   const box = "@container min-w-0 px-3 py-3 text-center";
@@ -254,7 +255,7 @@ export function Avatar({ name, photo }: { name: string; photo?: string | null })
   return photo ? (
     <img src={photo} alt="" className="size-9 shrink-0 rounded-full object-cover" />
   ) : (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-2 text-[0.8125rem] font-semibold text-silver">{initials || "?"}</span>
+    <span className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-full bg-navy-2 text-[0.8125rem] font-semibold text-silver">{initials || "?"}</span>
   );
 }
 
@@ -282,7 +283,7 @@ export function SearchBox(props: { value: string; onChange: (v: string) => void;
           type="button"
           onClick={() => props.onChange("")}
           aria-label="Limpar busca"
-          className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-text"
+          className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 sm:right-1.5 sm:size-7 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-text"
         >
           <IconClose className="size-4" />
         </button>
@@ -304,7 +305,7 @@ export function Select({ className = "", ...rest }: React.SelectHTMLAttributes<H
 // Caixa de marcar na linguagem do Switch: quadrada, escura, verde quando marcada
 export function Checkbox(props: { checked: boolean; onChange: (v: boolean) => void; label: React.ReactNode; className?: string }) {
   return (
-    <label className={`flex min-h-9 cursor-pointer items-center gap-2 text-sm ${props.className ?? ""}`}>
+    <label className={`flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-2 text-sm ${props.className ?? ""}`}>
       <input type="checkbox" className="peer sr-only" checked={props.checked} onChange={(e) => props.onChange(e.target.checked)} />
       <span className="grid size-[1.125rem] shrink-0 place-items-center rounded-[0.25rem] border border-line-strong bg-ink transition-colors peer-checked:border-[#34c759] peer-checked:bg-[#34c759] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100">
         <IconCheck className="size-3 text-ink" strokeWidth={3} />
@@ -316,11 +317,11 @@ export function Checkbox(props: { checked: boolean; onChange: (v: boolean) => vo
 
 // Navegação de mês/ano do Financeiro e dos Relatórios; "Hoje" só aparece fora do período atual
 export function PeriodStepper(props: { label: string; onStep: (delta: -1 | 1) => void; onToday?: () => void; prevLabel: string; nextLabel: string }) {
-  const arrow = "grid size-8 place-items-center rounded-md hover:bg-white/6";
+  const arrow = "grid size-11 sm:size-8 place-items-center rounded-md hover:bg-white/6";
   return (
     <div className="flex items-center gap-2">
       {props.onToday && (
-        <button type="button" onClick={props.onToday} className="min-h-10 rounded-lg px-3 text-[0.8125rem] font-medium text-accent hover:bg-accent/10">
+        <button type="button" onClick={props.onToday} className="min-h-11 sm:min-h-10 rounded-lg px-3 text-[0.8125rem] font-medium text-accent hover:bg-accent/10">
           Hoje
         </button>
       )}
@@ -349,7 +350,7 @@ export function buttonClass(variant: ButtonVariant = "primary") {
     danger: "text-danger hover:bg-danger/10",
     ghost: "text-accent hover:bg-accent/10",
   }[variant];
-  return `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,border-color,transform] duration-300 ease-[var(--ease-snap)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 ${styles}`;
+  return `inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,border-color,transform] duration-300 ease-[var(--ease-snap)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 ${styles}`;
 }
 
 export function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
@@ -361,7 +362,13 @@ export function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { 
 
 export function Field(props: { label: string; hint?: string; className?: string; children: React.ReactNode }) {
   return (
-    <label className={`block ${props.className ?? ""}`}>
+    <label
+      className={`block ${props.className ?? ""}`}
+      // Com botões dentro (Segmented, ChipSelect), clicar no rótulo apertaria o primeiro botão
+      onClick={(e) => {
+        if (e.currentTarget.control instanceof HTMLButtonElement && !(e.target as Element).closest("button,a,input,select,textarea")) e.preventDefault();
+      }}
+    >
       <span className="mb-1 block text-[0.8125rem] font-medium text-silver">{props.label}</span>
       {props.children}
       {props.hint && <span className="mt-1 block text-xs text-muted">{props.hint}</span>}
@@ -546,7 +553,7 @@ export function DocInput(props: { value: string; onChange: (v: string) => void; 
 // `compact`: no celular o rótulo fica só para leitor de tela (listas onde o contexto já diz o que o toggle faz)
 export function Switch(props: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; compact?: boolean }) {
   return (
-    <label className="flex min-h-10 cursor-pointer items-center justify-between gap-4">
+    <label className="flex min-h-11 sm:min-h-10 cursor-pointer items-center justify-between gap-4">
       <span className={props.compact ? "max-sm:sr-only" : undefined}>
         <span className="block text-sm font-medium">{props.label}</span>
         {props.hint && <span className="block text-xs text-muted">{props.hint}</span>}
@@ -576,7 +583,7 @@ export function Segmented<T extends string>(props: { value: T; onChange: (v: T) 
           role="tab"
           aria-selected={props.value === o.value}
           onClick={() => props.onChange(o.value)}
-          className={`min-h-9 shrink-0 border-b-2 px-2.5 text-[0.8125rem] font-medium transition-colors duration-200 ${
+          className={`min-h-11 sm:min-h-9 shrink-0 border-b-2 px-2.5 text-[0.8125rem] font-medium transition-colors duration-200 ${
             props.value === o.value ? "border-text text-text" : "border-transparent text-muted hover:text-text"
           }`}
         >
@@ -602,7 +609,7 @@ export function ChipSelect(props: { options: { value: string; label: string }[];
             type="button"
             aria-pressed={on}
             onClick={() => toggle(o.value)}
-            className={`min-h-9 rounded-md border px-3 text-[0.8125rem] transition-colors duration-200 ${
+            className={`min-h-11 sm:min-h-9 rounded-md border px-3 text-[0.8125rem] transition-colors duration-200 ${
               on ? "border-text bg-text text-ink" : "border-line hover:border-line-strong"
             }`}
           >
@@ -670,10 +677,10 @@ export function Sheet(props: {
               <div role="alert" className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-danger/10 px-5 py-2">
                 <p className="text-sm font-medium">Descartar as alterações?</p>
                 <div className="flex gap-2">
-                  <Button variant="secondary" className="!min-h-9" onClick={() => setConfirming(false)}>
+                  <Button variant="secondary" className="sm:!min-h-9" onClick={() => setConfirming(false)}>
                     Continuar editando
                   </Button>
-                  <Button variant="danger" className="!min-h-9 bg-danger/15" onClick={onClose}>
+                  <Button variant="danger" className="sm:!min-h-9 bg-danger/15" onClick={onClose}>
                     Descartar
                   </Button>
                 </div>
@@ -681,7 +688,7 @@ export function Sheet(props: {
             ) : (
               <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line px-5">
                 <h2 className="truncate text-base font-semibold tracking-[-0.02em]">{props.title}</h2>
-                <button type="button" onClick={requestClose} aria-label="Fechar" className="grid size-9 place-items-center rounded-md hover:bg-white/6">
+                <button type="button" onClick={requestClose} aria-label="Fechar" className="grid size-11 sm:size-9 place-items-center rounded-md hover:bg-white/6">
                   <IconClose className="size-5" />
                 </button>
               </div>

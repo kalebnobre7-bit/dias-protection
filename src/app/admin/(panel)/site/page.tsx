@@ -26,10 +26,10 @@ export default function SitePage() {
           No ar: <span className="num text-text">{onSite.agents}</span> agente(s) e <span className="num text-text">{onSite.vehicles}</span> veículo(s)
         </p>
         <div className="flex gap-2">
-          <a href={site("/equipe")} target="_blank" rel="noopener noreferrer" className="link-chevron text-[0.875rem]">
+          <a href={site("/equipe")} target="_blank" rel="noopener noreferrer" className="link-chevron min-h-11 text-[0.875rem]">
             Ver Equipe
           </a>
-          <a href={site("/frota")} target="_blank" rel="noopener noreferrer" className="link-chevron text-[0.875rem]">
+          <a href={site("/frota")} target="_blank" rel="noopener noreferrer" className="link-chevron min-h-11 text-[0.875rem]">
             Ver Frota
           </a>
         </div>

@@ -46,7 +46,7 @@ export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pric
             <li key={c.id} className="space-y-2 py-1.5">
               <div className="flex flex-wrap items-center gap-1">
               <input
-                className={`input ${cell} !min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
+                className={`input ${cell} sm:!min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
                 value={c.description}
                 onChange={(e) => updateCost(c.id, { description: e.target.value })}
                 placeholder="Descrição"
@@ -56,12 +56,12 @@ export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pric
                 type="button"
                 onClick={() => set("costs", p.costs.filter((x) => x.id !== c.id))}
                 aria-label="Remover custo"
-                className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
+                className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
               >
                 <IconClose className="size-4" />
               </button>
               <Select
-                className={`${cell} !min-h-9 !w-auto`}
+                className={`${cell} sm:!min-h-9 !w-auto`}
                 value={c.category}
                 onChange={(e) => updateCost(c.id, { category: e.target.value })}
                 aria-label="Categoria"
@@ -71,9 +71,9 @@ export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pric
                 ))}
               </Select>
               {/* Fator: quantos motoristas, veículos ou agentes; diárias de cada um */}
-              <NumberInput value={c.units} onChange={(v) => updateCost(c.id, { units: v ?? 1 })} fallback={1} min={1} digits={2} suffix="×" label="Fator (pessoas ou veículos)" className={`${cellChild} [&>input]:!min-h-9`} />
-              <NumberInput value={c.qty} onChange={(v) => updateCost(c.id, { qty: v ?? 0 })} fallback={0} digits={3} suffix="d ×" label="Diárias" className={`${cellChild} [&>input]:!min-h-9`} />
-              <MoneyInput value={c.unitCost} onChange={(v) => updateCost(c.id, { unitCost: v })} label="Custo unitário" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+              <NumberInput value={c.units} onChange={(v) => updateCost(c.id, { units: v ?? 1 })} fallback={1} min={1} digits={2} suffix="×" label="Fator (pessoas ou veículos)" className={`${cellChild} sm:[&>input]:!min-h-9`} />
+              <NumberInput value={c.qty} onChange={(v) => updateCost(c.id, { qty: v ?? 0 })} fallback={0} digits={3} suffix="d ×" label="Diárias" className={`${cellChild} sm:[&>input]:!min-h-9`} />
+              <MoneyInput value={c.unitCost} onChange={(v) => updateCost(c.id, { unitCost: v })} label="Custo unitário" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
               <span className="num ml-auto w-24 shrink-0 text-right text-sm font-medium">{brl.format(lineQty(c) * lineCost(c))}</span>
               </div>
               <button type="button" onClick={() => toggle(c.id)} aria-expanded={open.includes(c.id)} className="flex items-center gap-1 text-[0.8125rem] text-muted hover:text-text">
@@ -85,18 +85,18 @@ export function PricingCalculator({ value: p, onChange, taxNote }: { value: Pric
                   {c.extras.map((e) => (
                     <div key={e.id} className="flex items-center gap-1">
                       <input
-                        className={`input ${cell} !min-h-9 min-w-0 flex-1`}
+                        className={`input ${cell} sm:!min-h-9 min-w-0 flex-1`}
                         value={e.description}
                         onChange={(ev) => updateExtra(e.id, { description: ev.target.value })}
                         placeholder="Subcusto (ex.: combustível)"
                         aria-label="Descrição do subcusto"
                       />
-                      <MoneyInput value={e.amount} onChange={(v) => updateExtra(e.id, { amount: v })} label="Valor do subcusto" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+                      <MoneyInput value={e.amount} onChange={(v) => updateExtra(e.id, { amount: v })} label="Valor do subcusto" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
                       <button
                         type="button"
                         onClick={() => updateCost(c.id, { extras: c.extras.filter((x) => x.id !== e.id) })}
                         aria-label="Remover subcusto"
-                        className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+                        className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
                       >
                         <IconClose className="size-4" />
                       </button>

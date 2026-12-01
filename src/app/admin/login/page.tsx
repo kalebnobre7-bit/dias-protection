@@ -22,10 +22,15 @@ export default function LoginPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const ok = await signIn(email, password);
-    setBusy(false);
-    if (ok) router.replace("/admin");
-    else setError("E-mail ou senha incorretos.");
+    setError("");
+    try {
+      if (await signIn(email, password)) router.replace("/admin");
+      else setError("E-mail ou senha incorretos.");
+    } catch {
+      setError("Sem conexão com o servidor. Confira a internet e tente de novo.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -47,9 +52,13 @@ export default function LoginPage() {
           <Field label="Senha">
             <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </Field>
-          {error && <p className="text-[0.875rem] text-danger">{error}</p>}
+          {error && (
+            <p role="alert" className="text-[0.875rem] text-danger">
+              {error}
+            </p>
+          )}
           <Button type="submit" className="w-full" disabled={busy}>
-            Entrar
+            {busy ? "Entrando…" : "Entrar"}
           </Button>
         </div>
       </form>

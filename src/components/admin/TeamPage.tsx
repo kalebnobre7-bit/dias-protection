@@ -6,7 +6,7 @@ import { FileText as IconDoc, Plus as IconPlus } from "lucide-react";
 import { DocumentInput, PhotoInput } from "@/components/admin/PhotoInput";
 import { Avatar, Badge, Button, DeleteButton, DocInput, EmptyState, Field, List, NumberInput, PageHeader, PhoneInput, PickMark, Row, SearchBox, Section, Sheet, Skeleton, Stars, Switch, TextArea, useForm } from "@/components/admin/ui";
 import { formatDate, starsText } from "@/lib/admin/labels";
-import { newId, repo, useTable } from "@/lib/admin/store";
+import { newId, openAfter, repo, useTable } from "@/lib/admin/store";
 import { clientScoreText, clientScores, scoreNumber } from "@/lib/admin/survey";
 import type { AgentRecord } from "@/lib/admin/types";
 
@@ -193,9 +193,7 @@ function AgentSheet({ agent, isNew, onClose }: { agent: AgentRecord; isNew: bool
     if (await persist()) onClose();
   };
   // Salva e abre o currículo em A4 em outra aba
-  const openCv = async () => {
-    if (await persist()) window.open(`${process.env.NEXT_PUBLIC_BASE_PATH}/admin/agentes/curriculo?id=${a.id}`, "_blank", "noopener");
-  };
+  const openCv = () => openAfter(async () => ((await persist()) ? `${process.env.NEXT_PUBLIC_BASE_PATH}/admin/agentes/curriculo?id=${a.id}` : null));
   const remove = async () => {
     try {
       await repo.remove("agents", a.id);

@@ -62,6 +62,7 @@ export function blankRisk(): Risk {
     preparedBy: "",
     approvedBy: "",
     distribution: "",
+    en: {},
   };
 }
 

@@ -230,7 +230,8 @@ export function useTable<T extends TableName>(table: T): { rows: Tables[T][]; lo
       repo
         .list(table)
         .then((r) => alive && setRows(r))
-        .catch(() => undefined) // sem sessão ou sem rede: mantém o que já tinha
+        // Sem sessão ou sem rede: mantém o que já tinha e avisa (o AdminShell mostra o aviso)
+        .catch(() => window.dispatchEvent(new Event("table-load-failed")))
         .finally(() => alive && setLoading(false));
     load();
     listeners.add(load);
@@ -241,4 +242,42 @@ export function useTable<T extends TableName>(table: T): { rows: Tables[T][]; lo
   }, [table]);
 
   return { rows, loading };
+}
+
+// Abre a aba ainda no clique e só navega depois do salvamento: o Safari do iPhone bloqueia window.open feito depois de um await
+export async function openAfter(task: () => Promise<string | null>): Promise<void> {
+  const win = window.open("", "_blank");
+  if (win) win.opener = null;
+  let url: string | null = null;
+  try {
+    url = await task();
+  } finally {
+    if (!url) win?.close();
+    else if (win) win.location.href = url;
+    else window.open(url, "_blank", "noopener");
+  }
+}
+
+// Filtro que lembra a última escolha neste aparelho; o primeiro valor é o padrão.
+// Lê depois de montar (a página é estática) e ignora valor salvo que não existe mais
+export function useRemembered<T extends string>(key: string, values: readonly T[]): [T, (value: T) => void] {
+  const [value, setValue] = useState<T>(values[0]);
+  useEffect(() => {
+    try {
+      const saved = values.find((v) => v === localStorage.getItem(`dias.${key}`));
+      if (saved) setValue(saved);
+    } catch {
+      // aba anônima ou armazenamento bloqueado: fica no padrão
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const remember = (next: T) => {
+    setValue(next);
+    try {
+      localStorage.setItem(`dias.${key}`, next);
+    } catch {
+      // idem
+    }
+  };
+  return [value, remember];
 }

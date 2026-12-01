@@ -38,7 +38,7 @@ import { monthOf, monthTaxRate } from "@/lib/admin/finance";
 import { available, brl, byRank, clientLine, costCategoryName, formatDateTime, jobDatesText, jobStatusLabel, percent } from "@/lib/admin/labels";
 import { defaultDueDate, jobDates } from "@/lib/admin/overtime";
 import { useSettings } from "@/lib/admin/settings";
-import { newId, repo, useTable } from "@/lib/admin/store";
+import { newId, repo, useRemembered, useTable } from "@/lib/admin/store";
 import type { AgentRecord, Job, JobCost, JobStatus } from "@/lib/admin/types";
 
 type Filter = "all" | JobStatus;
@@ -81,7 +81,7 @@ export default function JobsPage() {
   const { rows, loading } = useTable("jobs");
   const { rows: clients } = useTable("clients");
   const [editing, setEditing] = useState<Job | null>(null);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useRemembered<Filter>("servicos.filtro", ["all", "quote", "scheduled", "done", "canceled"]);
   const [query, setQuery] = useState("");
 
   // Atalhos do Início e do Financeiro: /admin/servicos?novo=1 e ?id=<jobId>
@@ -120,7 +120,11 @@ export default function JobsPage() {
       {loading ? (
         <Skeleton />
       ) : !rows.length ? (
-        <EmptyState title="Nenhum serviço registrado" text="Registre cada pedido confirmado pelo WhatsApp para montar o histórico e o financeiro." />
+        <EmptyState
+          title="Nenhum serviço registrado"
+          text="Registre cada pedido confirmado pelo WhatsApp para montar o histórico e o financeiro."
+          action={<Button variant="secondary" onClick={() => setEditing(blank())}>Registrar o primeiro serviço</Button>}
+        />
       ) : (
         <>
           <div className="mb-4">
@@ -242,7 +246,7 @@ function CostCategoriesEditor(props: { onClose: () => void; onRenamed: (from: st
       {items.map((c, n) => (
         <div key={n} className="flex items-center gap-1">
           <input
-            className="input !min-h-9"
+            className="input sm:!min-h-9"
             value={c.name}
             aria-label="Nome da categoria"
             onChange={(e) => setItems(items.map((x, i) => (i === n ? { ...x, name: e.target.value } : x)))}
@@ -251,7 +255,7 @@ function CostCategoriesEditor(props: { onClose: () => void; onRenamed: (from: st
             type="button"
             onClick={() => setItems(items.filter((_, i) => i !== n))}
             aria-label={`Remover categoria ${c.name}`}
-            className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
+            className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger"
           >
             <IconClose className="size-4" />
           </button>
@@ -263,14 +267,14 @@ function CostCategoriesEditor(props: { onClose: () => void; onRenamed: (from: st
         </p>
       )}
       <div className="flex items-center justify-between gap-2">
-        <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setItems([...items, { name: "", from: null }])}>
+        <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => setItems([...items, { name: "", from: null }])}>
           <IconPlus className="size-4" /> Categoria
         </Button>
         <span className="flex gap-2">
-          <Button variant="ghost" className="!min-h-9 !px-3" onClick={props.onClose} disabled={busy}>
+          <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={props.onClose} disabled={busy}>
             Cancelar
           </Button>
-          <Button variant="secondary" className="!min-h-9 !px-3" onClick={save} disabled={busy}>
+          <Button variant="secondary" className="sm:!min-h-9 !px-3" onClick={save} disabled={busy}>
             {busy ? "Salvando…" : "Salvar categorias"}
           </Button>
         </span>
@@ -519,10 +523,10 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
         title="Custos do serviço"
         action={
           <span className="flex gap-1">
-            <Button variant="ghost" className="!min-h-9 !px-3" onClick={() => setEditingCategories(!editingCategories)}>
+            <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={() => setEditingCategories(!editingCategories)}>
               Editar categorias
             </Button>
-            <Button variant="ghost" className="!min-h-9 !px-3" onClick={addCost}>
+            <Button variant="ghost" className="sm:!min-h-9 !px-3" onClick={addCost}>
               <IconPlus className="size-4" /> Adicionar
             </Button>
           </span>
@@ -541,7 +545,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
               <li key={c.id} className="space-y-1 py-1.5">
                 <div className="flex flex-wrap items-center gap-1">
                   <input
-                    className={`input ${cell} !min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
+                    className={`input ${cell} sm:!min-h-9 min-w-[8rem] flex-1 basis-[calc(100%-2.75rem)] sm:basis-0`}
                     value={c.description}
                     onChange={(e) => updateCost(c.id, { description: e.target.value })}
                     placeholder="Descrição (ex.: diária do agente)"
@@ -551,12 +555,12 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
                     type="button"
                     onClick={() => setCosts(list.filter((x) => x.id !== c.id))}
                     aria-label="Remover custo"
-                    className="grid size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
+                    className="grid size-11 sm:size-9 shrink-0 place-items-center rounded-md text-muted hover:bg-white/6 hover:text-danger sm:order-last"
                   >
                     <IconClose className="size-4" />
                   </button>
                   <Select
-                    className={`${cell} !min-h-9 !w-auto`}
+                    className={`${cell} sm:!min-h-9 !w-auto`}
                     value={c.category}
                     onChange={(e) => updateCost(c.id, { category: e.target.value })}
                     aria-label="Categoria"
@@ -568,23 +572,23 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
                       </option>
                     ))}
                   </Select>
-                  <MoneyInput value={c.amount} onChange={(v) => updateCost(c.id, { amount: v })} label="Valor do custo" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+                  <MoneyInput value={c.amount} onChange={(v) => updateCost(c.id, { amount: v })} label="Valor do custo" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
                   <Checkbox checked={c.paid} onChange={(v) => updateCost(c.id, { paid: v })} label="Pago" />
                 </div>
                 {/* Adiantamento ao fornecedor (ex.: sinal do aluguel do carro); o resto fica a pagar */}
                 {!c.paid && c.amount > 0 && (
                   <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted">
                     <span>Adiantado</span>
-                    <MoneyInput value={c.advance} onChange={(v) => updateCost(c.id, { advance: Math.min(v, c.amount) })} label="Valor adiantado" className={`${cellChild} !w-32 [&>input]:!min-h-9`} />
+                    <MoneyInput value={c.advance} onChange={(v) => updateCost(c.id, { advance: Math.min(v, c.amount) })} label="Valor adiantado" className={`${cellChild} !w-32 sm:[&>input]:!min-h-9`} />
                     <span className="num">falta pagar {brl.format(c.amount - Math.min(c.advance, c.amount))}</span>
                     <label className="ml-auto flex items-center gap-2">
                       Vence
-                      <input className={`input ${cell} !min-h-9 !w-auto`} type="date" value={c.dueDate || dueDefault} onChange={(e) => updateCost(c.id, { dueDate: e.target.value })} />
+                      <input className={`input ${cell} sm:!min-h-9 !w-auto`} type="date" value={c.dueDate || dueDefault} onChange={(e) => updateCost(c.id, { dueDate: e.target.value })} />
                     </label>
                   </div>
                 )}
                 {c.category === "agent" && (
-                  <Select className={`${cell} !min-h-9`} value={c.agentId ?? ""} onChange={(e) => pickCostAgent(c, e.target.value)} aria-label="Agente">
+                  <Select className={`${cell} sm:!min-h-9`} value={c.agentId ?? ""} onChange={(e) => pickCostAgent(c, e.target.value)} aria-label="Agente">
                     <option value="">Qual agente? (opcional)</option>
                     {/* Escalados no serviço primeiro */}
                     {[
@@ -604,7 +608,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
                   </Select>
                 )}
                 {c.category === "partner" && (
-                  <Select className={`${cell} !min-h-9`} value={c.partnerId ?? ""} onChange={(e) => updateCost(c.id, { partnerId: e.target.value || null })} aria-label="Parceiro">
+                  <Select className={`${cell} sm:!min-h-9`} value={c.partnerId ?? ""} onChange={(e) => updateCost(c.id, { partnerId: e.target.value || null })} aria-label="Parceiro">
                     <option value="">Qual parceiro? (opcional)</option>
                     {partners.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -631,9 +635,9 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
           // Abaixo da meta (Configurações) fica em vermelho
           ["Margem", j.price > 0 ? percent.format(profit / j.price) : "—", j.price > 0 && profit / j.price < targetMargin ? "text-danger" : ""],
         ].map(([label, value, tone]) => (
-          <div key={label} className="px-2 py-3">
+          <div key={label} className="min-w-0 px-1 py-3 sm:px-2">
             <dt className="text-xs text-muted">{label}</dt>
-            <dd className={`num mt-0.5 text-sm font-semibold ${tone}`}>{value}</dd>
+            <dd className={`num mt-0.5 text-[0.8125rem] font-semibold sm:text-sm ${tone}`}>{value}</dd>
           </div>
         ))}
       </dl>

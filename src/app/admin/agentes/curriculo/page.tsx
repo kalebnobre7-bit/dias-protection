@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { AgentCv, DocBrandHeader, DocSheet, DocShell } from "@/components/admin/doc";
 import { Checkbox } from "@/components/admin/ui";
+import { today } from "@/components/admin/ShareLinks";
 import { localContent } from "@/data/content";
 import { useSession } from "@/lib/admin/auth";
 import { formatDateLong } from "@/lib/admin/labels";
@@ -76,7 +77,7 @@ export default function AgentCvPage() {
         </footer>
       </DocSheet>
       <p className="mx-auto mt-6 max-w-[210mm] text-center text-xs text-muted print:hidden">
-        Gerado em {formatDateLong(new Date().toISOString())}. Na janela de impressão, escolha “Salvar como PDF” e desative cabeçalhos e rodapés.
+        Gerado em {formatDateLong(today())}. Na janela de impressão, escolha “Salvar como PDF” e desative cabeçalhos e rodapés.
       </p>
     </DocShell>
   );

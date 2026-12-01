@@ -9,7 +9,7 @@ import { Badge, buttonClass, EmptyState, List, PageHeader, Row, Section, Skeleto
 import { today } from "@/components/admin/ShareLinks";
 import { attentionItems } from "@/lib/admin/attention";
 import { serviceTypeName } from "@/lib/admin/catalog";
-import { countsAsRevenue, currentMonth, monthlySummary, monthOf } from "@/lib/admin/finance";
+import { countsAsRevenue, currentMonth, monthlySummary, monthOf, shiftMonth } from "@/lib/admin/finance";
 import { brl, formatDate, formatDateTime, formatMonth, jobStatusLabel, proposalStatusLabel, proposalStatusTone } from "@/lib/admin/labels";
 import { proposalTotals } from "@/lib/admin/proposals";
 import { useTable } from "@/lib/admin/store";
@@ -26,11 +26,10 @@ export default function AdminHome() {
 
   const month = currentMonth();
   const summary = monthlySummary(month, jobs, costs, transactions);
-  const now = new Date().toISOString().slice(0, 16);
   const clientName = (id: string | null) => clients.find((c) => c.id === id)?.name ?? "Sem cliente";
 
   const upcoming = jobs
-    .filter((j) => (j.status === "scheduled" || j.status === "quote") && j.startsAt >= now.slice(0, 10))
+    .filter((j) => (j.status === "scheduled" || j.status === "quote") && j.startsAt >= today())
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     .slice(0, 6);
   const openProposals = proposals
@@ -66,7 +65,7 @@ export default function AdminHome() {
         <Skeleton stats={4} rows={4} />
       ) : (
         <>
-          <MonthStats summary={summary} />
+          <MonthStats summary={summary} previous={monthlySummary(shiftMonth(month, -1), jobs, costs, transactions)} />
 
           {attention.length > 0 && (
             <Section title={`Precisa de atenção · ${attention.length}`} className="mt-10">
@@ -81,7 +80,7 @@ export default function AdminHome() {
           <div className="mt-10 grid gap-10 lg:grid-cols-2 [&>*]:min-w-0">
             <Section
               title={pipeline ? `Propostas · ${brl.format(pipeline)} em aberto` : "Propostas em aberto"}
-              action={<Link href="/admin/propostas" className="link-chevron shrink-0 whitespace-nowrap text-sm">Ver todas</Link>}
+              action={<Link href="/admin/propostas" className="link-chevron min-h-11 shrink-0 whitespace-nowrap text-sm lg:min-h-0">Ver todas</Link>}
             >
               {openProposals.length ? (
                 <List>
@@ -105,12 +104,12 @@ export default function AdminHome() {
                 <EmptyState
                   title="Nenhuma proposta em aberto"
                   text="Monte um orçamento com itens e validade e envie o documento."
-                  action={<Link href="/admin/propostas?nova=1" className="link-chevron shrink-0 whitespace-nowrap text-sm">Nova proposta</Link>}
+                  action={<Link href="/admin/propostas?nova=1" className="link-chevron min-h-11 shrink-0 whitespace-nowrap text-sm lg:min-h-0">Nova proposta</Link>}
                 />
               )}
             </Section>
 
-            <Section title="Próximos serviços" action={<Link href="/admin/servicos" className="link-chevron shrink-0 whitespace-nowrap text-sm">Ver todos</Link>}>
+            <Section title="Próximos serviços" action={<Link href="/admin/servicos" className="link-chevron min-h-11 shrink-0 whitespace-nowrap text-sm lg:min-h-0">Ver todos</Link>}>
               {upcoming.length ? (
                 <List>
                   {upcoming.map((j) => (
@@ -125,13 +124,17 @@ export default function AdminHome() {
                   ))}
                 </List>
               ) : (
-                <EmptyState title="Agenda livre" text="Nenhum serviço agendado ou orçamento pendente." />
+                <EmptyState
+                  title="Agenda livre"
+                  text="Nenhum serviço agendado ou orçamento pendente."
+                  action={<Link href="/admin/servicos?novo=1" className="link-chevron min-h-11 shrink-0 whitespace-nowrap text-sm lg:min-h-0">Novo serviço</Link>}
+                />
               )}
             </Section>
 
             <Section
               title={receivableTotal ? `A receber · ${brl.format(receivableTotal)}` : "A receber"}
-              action={<Link href="/admin/financeiro" className="link-chevron shrink-0 whitespace-nowrap text-sm">Financeiro</Link>}
+              action={<Link href="/admin/financeiro" className="link-chevron min-h-11 shrink-0 whitespace-nowrap text-sm lg:min-h-0">Financeiro</Link>}
             >
               {receivable.length ? (
                 <List>

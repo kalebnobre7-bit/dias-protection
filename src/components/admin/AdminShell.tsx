@@ -33,12 +33,32 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/admin";
   const [open, setOpen] = useState(false);
   const [failure, setFailure] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [news, setNews] = useState(false);
 
   useEffect(() => {
     if (session === "out") router.replace("/admin/login");
   }, [session, router]);
   useEffect(() => setOpen(false), [pathname]);
+
+  // Menu do celular: Esc fecha e a página de trás não rola
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Lista que não carregou (rede, sessão expirada) apareceria vazia: avisa e oferece recarregar
+  useEffect(() => {
+    const onFail = () => setLoadFailed(true);
+    window.addEventListener("table-load-failed", onFail);
+    return () => window.removeEventListener("table-load-failed", onFail);
+  }, []);
 
   // Ponto no menu enquanto houver novidade não vista (a tela Novidades avisa quando foi aberta)
   useEffect(() => {
@@ -80,7 +100,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 ${
+            className={`flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 ${
               active ? "bg-white/8 font-medium text-text" : "text-muted hover:bg-white/4 hover:text-text"
             }`}
           >
@@ -94,7 +114,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/admin/novidades"
           aria-current={pathname.startsWith("/admin/novidades") ? "page" : undefined}
-          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-white/4 hover:text-text ${
+          className={`flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-white/4 hover:text-text ${
             pathname.startsWith("/admin/novidades") ? "bg-white/8 font-medium text-text" : "text-muted"
           }`}
         >
@@ -105,14 +125,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           href={`${process.env.NEXT_PUBLIC_BASE_PATH}/pt`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
+          className="flex min-h-11 lg:min-h-10 items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
         >
           <IconExternal className="size-[1.125rem]" /> Ver site
         </a>
         <button
           type="button"
           onClick={logout}
-          className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
+          className="flex min-h-11 lg:min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-white/4 hover:text-text"
         >
           <IconLogout className="size-[1.125rem]" /> Sair
         </button>
@@ -127,7 +147,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       {/* Celular: barra superior + gaveta */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-ink/80 px-2 backdrop-blur-[16px] backdrop-saturate-[180%] lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menu" className="grid size-10 place-items-center rounded-md">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menu" className="grid size-11 place-items-center rounded-md">
           <IconMenu className="size-5" />
         </button>
         <span className="text-sm font-semibold tracking-[-0.02em]">
@@ -135,11 +155,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </span>
         {/* No celular o aviso de novidade fica na barra, já que o menu está fechado */}
         {news ? (
-          <Link href="/admin/novidades" aria-label="Há novidades no painel" className="grid size-10 place-items-center">
+          <Link href="/admin/novidades" aria-label="Há novidades no painel" className="grid size-11 place-items-center">
             <span className="size-2 rounded-full bg-accent" />
           </Link>
         ) : (
-          <span className="size-10" />
+          <span className="size-11" />
         )}
       </header>
       <AnimatePresence>
@@ -153,6 +173,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0 }}
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
               className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-line bg-ink-2 pb-[env(safe-area-inset-bottom)]"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
@@ -167,10 +190,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <main className="mx-auto w-full min-w-0 max-w-5xl px-4 pb-16 pt-5 md:px-8 md:pt-8">{children}</main>
 
-      {failure && (
-        <div role="alert" className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-start gap-3 rounded-xl border border-line bg-ink-2 p-4 text-sm shadow-lg">
-          <p className="flex-1 text-danger">{failure}</p>
-          <button type="button" onClick={() => setFailure("")} className="text-muted hover:text-text">
+      {(failure || loadFailed) && (
+        <div role="alert" className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-xl border border-line bg-ink-2 py-2 pl-4 pr-2 text-sm shadow-lg">
+          <p className="flex-1 py-2 text-danger">{failure || "Não foi possível carregar os dados. Confira a internet e recarregue."}</p>
+          {!failure && (
+            <button type="button" onClick={() => window.location.reload()} className="min-h-11 rounded-lg px-3 font-medium text-text hover:bg-navy">
+              Recarregar
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => (failure ? setFailure("") : setLoadFailed(false))}
+            className="min-h-11 rounded-lg px-3 text-muted hover:bg-navy hover:text-text"
+          >
             Fechar
           </button>
         </div>
