@@ -34,6 +34,7 @@ export function ProposalDocument({
   lang,
   closed,
   acceptance,
+  dailyHours,
 }: {
   p: Proposal;
   categories: Record<string, string> | null;
@@ -44,6 +45,7 @@ export function ProposalDocument({
   lang: DocLang;
   closed: boolean;
   acceptance?: React.ReactNode;
+  dailyHours?: number; // horas da diária (Configurações); com item em diária, vira o aviso de hora extra
 }) {
   const t = DOC_LABELS[lang];
   const kind = closed ? t.confirmed : t.commercial;
@@ -115,6 +117,9 @@ export function ProposalDocument({
             <dd className="num mt-1 text-[1.125rem] font-semibold leading-snug tracking-[-0.01em]">{brl.format(totals.total)}</dd>
           </div>
         </dl>
+        {dailyHours && p.items.some((i) => i.unit === "diária") ? (
+          <p className="mt-2 rounded-lg border border-[#141922]/12 px-4 py-2.5 text-[0.8125rem] font-medium">{t.dailyRate.replace("{h}", String(dailyHours))}</p>
+        ) : null}
 
         <dl className="mt-6 grid gap-6 text-[0.9375rem] sm:grid-cols-2">
           <div>

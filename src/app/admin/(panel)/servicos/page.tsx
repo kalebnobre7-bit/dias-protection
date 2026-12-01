@@ -32,7 +32,7 @@ import { FreelanceForm } from "@/components/admin/FreelanceForm";
 import { ShareLinks } from "@/components/admin/ShareLinks";
 import { SurveyLinks } from "@/components/admin/SurveyLinks";
 import { JobShifts } from "@/components/admin/JobShifts";
-import { DateTile, MoneyInput, statusTone } from "@/components/admin/job-bits";
+import { ClientPreferences, DateTile, MoneyInput, statusTone } from "@/components/admin/job-bits";
 import { jobServiceNames, serviceTypeOptions } from "@/lib/admin/catalog";
 import { monthOf, monthTaxRate } from "@/lib/admin/finance";
 import { available, brl, byRank, clientLine, costCategoryName, formatDateTime, jobDatesText, jobStatusLabel, percent } from "@/lib/admin/labels";
@@ -327,7 +327,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
       let clientId = clientChoice || null;
       if (clientChoice === NEW_CLIENT) {
         clientId = newId();
-        await repo.upsert("clients", { id: clientId, name: newClient.trim(), company: newCompany.trim(), phone: "", email: "", language: null, representatives: [], notes: "", createdAt: new Date().toISOString() });
+        await repo.upsert("clients", { id: clientId, name: newClient.trim(), company: newCompany.trim(), phone: "", email: "", language: null, representatives: [], preferences: "", notes: "", createdAt: new Date().toISOString() });
         setClientChoice(clientId); // se o resto falhar, salvar de novo não duplica o cliente
       }
       // Com dias avulsos, início e término acompanham o primeiro e o último dia
@@ -410,6 +410,7 @@ function JobSheet(props: { job: Job; isNew: boolean; onClose: () => void }) {
           <option value={NEW_CLIENT}>+ Novo cliente…</option>
         </Select>
       </Field>
+      <ClientPreferences text={clients.find((c) => c.id === clientChoice)?.preferences} />
       {clientChoice === NEW_CLIENT && (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Cliente" hint="Os demais dados podem ser completados na aba Clientes.">

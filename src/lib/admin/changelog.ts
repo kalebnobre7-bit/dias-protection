@@ -1,0 +1,68 @@
+// Novidades do painel, da mais recente para a mais antiga. A cada atualização, acrescente uma entrada no topo
+export type ChangelogEntry = { id: string; date: string; title: string; items: string[] };
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    id: "2026-12-01",
+    date: "2026-12-01",
+    title: "Margem, clientes e novidades",
+    items: [
+      "Serviço: o bloco de valores mostra a margem (lucro ÷ valor cobrado).",
+      "Financeiro › Por serviço: resultado por cliente; tocar num cliente filtra a lista de serviços.",
+      "Clientes: campo próprio para as preferências de atendimento, que aparece no serviço e na proposta.",
+      "Proposta: destaque da diária (até quantas horas) e de que hora extra é cobrada à parte, logo abaixo do total.",
+      "Esta tela de Novidades, com aviso no menu quando algo muda.",
+    ],
+  },
+  {
+    id: "2026-11-30",
+    date: "2026-11-30",
+    title: "Pesquisa de satisfação",
+    items: [
+      "Link no serviço para o cliente avaliar pelo celular a nota do serviço e de cada profissional.",
+      "A média dos clientes aparece em Agentes, Motoristas e na escolha da equipe da proposta.",
+    ],
+  },
+  {
+    id: "2026-11-24",
+    date: "2026-11-24",
+    title: "Propostas, equipe e financeiro",
+    items: [
+      "Proposta como link: o cliente abre no celular, troca PT/EN e aceita digitando o nome; o serviço é criado sozinho.",
+      "Link de credenciamento da equipe para portaria de evento ou condomínio, com validade (LGPD).",
+      "Horas extras pelos horários reais do serviço e vencimento dos custos, com lista A pagar.",
+      "Pop-up de orçamento no site, que chega em Propostas › Solicitações do site.",
+      "Calculadora manda o preço para a proposta; imposto pela faixa do Simples; fator multiplicador.",
+      "Equipe com favorito, nota e lista negra; álbum de até 6 fotos por veículo na proposta.",
+      "Financeiro com receita bruta, Caixa, DRE, visão por serviço/semestre/ano, rateio de custos fixos e adiantamentos.",
+    ],
+  },
+  {
+    id: "2026-11-09",
+    date: "2026-11-09",
+    title: "Primeiros pedidos",
+    items: [
+      "Cliente e Contratante, tela de Motoristas e proposta em inglês.",
+      "Dias não contínuos na proposta e no serviço; custos fixos em todos os meses.",
+    ],
+  },
+];
+
+const SEEN_KEY = "dias-admin-changelog-seen";
+
+// O que já foi visto fica no navegador; sem acesso ao armazenamento, nada aparece como novo
+export function changelogUnseen(): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) !== CHANGELOG[0]?.id;
+  } catch {
+    return false;
+  }
+}
+
+export function markChangelogSeen() {
+  try {
+    if (CHANGELOG[0]) localStorage.setItem(SEEN_KEY, CHANGELOG[0].id);
+  } catch {
+    // sem armazenamento: segue sem marcar
+  }
+}

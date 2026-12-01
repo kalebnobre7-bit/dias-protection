@@ -74,3 +74,14 @@ export function MoneyInput({ value, onChange, label, className = "" }: { value: 
     </span>
   );
 }
+
+// Preferências de atendimento do cliente escolhido, só leitura (edita em Clientes)
+export function ClientPreferences({ text }: { text?: string }) {
+  if (!text?.trim()) return null;
+  return (
+    <div className="-mt-2 rounded-lg border border-line bg-white/3 px-3 py-2.5 text-sm">
+      <p className="text-xs font-medium text-muted">Preferências do cliente</p>
+      <p className="mt-1 whitespace-pre-line">{text}</p>
+    </div>
+  );
+}

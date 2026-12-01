@@ -6,7 +6,7 @@ import { Check as IconCheck, Copy as IconCopy, CopyPlus as IconDuplicate, FileCh
 
 import { DateRangePicker } from "@/components/admin/DateRangePicker";
 import { FreelanceForm } from "@/components/admin/FreelanceForm";
-import { MoneyInput, NumberTile } from "@/components/admin/job-bits";
+import { ClientPreferences, MoneyInput, NumberTile } from "@/components/admin/job-bits";
 import { PricingCalculator } from "@/components/admin/PricingCalculator";
 import { ShareLinks } from "@/components/admin/ShareLinks";
 import {
@@ -332,7 +332,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
       let clientId = clientChoice || null;
       if (clientChoice === NEW_CLIENT) {
         clientId = newId();
-        await repo.upsert("clients", { id: clientId, name: newClient.trim(), company: newCompany.trim(), phone: contact?.phone ?? "", email: contact?.email ?? "", language: null, representatives: [], notes: "", createdAt: new Date().toISOString() });
+        await repo.upsert("clients", { id: clientId, name: newClient.trim(), company: newCompany.trim(), phone: contact?.phone ?? "", email: contact?.email ?? "", language: null, representatives: [], preferences: "", notes: "", createdAt: new Date().toISOString() });
         setClientChoice(clientId);
       }
       const saved: Proposal = {
@@ -493,6 +493,7 @@ function ProposalSheet(props: { proposal: Proposal; isNew: boolean; sourceReques
             <option value={NEW_CLIENT}>+ Novo cliente…</option>
           </Select>
         </Field>
+        <ClientPreferences text={client?.preferences} />
         {clientChoice === NEW_CLIENT && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Cliente">

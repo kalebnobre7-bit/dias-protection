@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, ExternalLink as IconExternal, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, LogOut as IconLogout, Menu as IconMenu, Settings as IconSettings, ShieldCheck as IconAgents, Users as IconClients } from "lucide-react";
+import { Briefcase as IconJobs, Building2 as IconPartners, Calculator as IconCalculator, Car as IconVehicles, ChartColumn as IconFinance, ChartPie as IconReports, ExternalLink as IconExternal, FileText as IconProposals, Globe as IconSite, House as IconHome, IdCard as IconDrivers, LogOut as IconLogout, Menu as IconMenu, Settings as IconSettings, ShieldCheck as IconAgents, Sparkles as IconNews, Users as IconClients } from "lucide-react";
 
 import { Emblem } from "@/components/brand/Logo";
 import { signOut, useSession } from "@/lib/admin/auth";
+import { changelogUnseen } from "@/lib/admin/changelog";
 
 
 const nav = [
@@ -32,11 +33,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/admin";
   const [open, setOpen] = useState(false);
   const [failure, setFailure] = useState("");
+  const [news, setNews] = useState(false);
 
   useEffect(() => {
     if (session === "out") router.replace("/admin/login");
   }, [session, router]);
   useEffect(() => setOpen(false), [pathname]);
+
+  // Ponto no menu enquanto houver novidade não vista (a tela Novidades avisa quando foi aberta)
+  useEffect(() => {
+    const sync = () => setNews(changelogUnseen());
+    sync();
+    window.addEventListener("changelog-seen", sync);
+    return () => window.removeEventListener("changelog-seen", sync);
+  }, []);
 
   // Gravações no Supabase podem falhar (rede, sessão expirada): avisa em vez de falhar calado
   useEffect(() => {
@@ -81,6 +91,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       })}
 
       <div className="mt-auto space-y-1 border-t border-line pt-3">
+        <Link
+          href="/admin/novidades"
+          aria-current={pathname.startsWith("/admin/novidades") ? "page" : undefined}
+          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-white/4 hover:text-text ${
+            pathname.startsWith("/admin/novidades") ? "bg-white/8 font-medium text-text" : "text-muted"
+          }`}
+        >
+          <IconNews className="size-[1.125rem]" /> Novidades
+          {news && <span className="ml-auto size-2 rounded-full bg-accent" aria-label="Há novidades" />}
+        </Link>
         <a
           href={`${process.env.NEXT_PUBLIC_BASE_PATH}/pt`}
           target="_blank"
@@ -110,8 +130,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menu" className="grid size-10 place-items-center rounded-md">
           <IconMenu className="size-5" />
         </button>
-        <span className="text-sm font-semibold tracking-[-0.02em]">{nav.find((n) => (n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href)))?.label}</span>
-        <span className="size-10" />
+        <span className="text-sm font-semibold tracking-[-0.02em]">
+          {pathname.startsWith("/admin/novidades") ? "Novidades" : nav.find((n) => (n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href)))?.label}
+        </span>
+        {/* No celular o aviso de novidade fica na barra, já que o menu está fechado */}
+        {news ? (
+          <Link href="/admin/novidades" aria-label="Há novidades no painel" className="grid size-10 place-items-center">
+            <span className="size-2 rounded-full bg-accent" />
+          </Link>
+        ) : (
+          <span className="size-10" />
+        )}
       </header>
       <AnimatePresence>
         {open && (

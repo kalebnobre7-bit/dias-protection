@@ -136,6 +136,7 @@ export default function ProposalDocumentPage() {
         company={company}
         lang={lang}
         closed={closed}
+        dailyHours={settings.costs.dailyHours}
       />
 
       {/* Serviço fechado: um currículo completo por agente, cada um em página própria */}

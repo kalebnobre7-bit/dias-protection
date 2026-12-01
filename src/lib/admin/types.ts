@@ -64,6 +64,7 @@ export type Client = {
   email: string;
   language: "pt" | "en" | "other" | null;
   representatives: Representative[]; // pessoas da empresa cliente (nome, cargo, contato)
+  preferences: string; // como gosta de ser atendido: motorista/veículo preferido, discrição, restrições
   notes: string;
   createdAt: string;
 };

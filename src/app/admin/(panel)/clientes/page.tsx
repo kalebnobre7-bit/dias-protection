@@ -19,6 +19,7 @@ const blank = (): Client => ({
   email: "",
   language: "pt",
   representatives: [],
+  preferences: "",
   notes: "",
   createdAt: new Date().toISOString(),
 });
@@ -192,7 +193,11 @@ function ClientSheet(props: { client: Client; isNew: boolean; history: Job[]; on
         )}
       </Section>
 
-      <Field label="Observações" hint="Preferências, restrições, quem indicou…">
+      <Field label="Preferências de atendimento" hint="Motorista ou veículo preferido, discrição, horários, restrições. Aparece no serviço e na proposta.">
+        <TextArea rows={3} value={c.preferences} onChange={(e) => set("preferences", e.target.value)} />
+      </Field>
+
+      <Field label="Observações" hint="Uso interno: quem indicou, histórico…">
         <TextArea rows={3} value={c.notes} onChange={(e) => set("notes", e.target.value)} />
       </Field>
 

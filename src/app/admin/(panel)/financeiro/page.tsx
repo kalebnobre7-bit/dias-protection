@@ -622,6 +622,21 @@ function ServiceView(props: { months: string[]; single: boolean; jobs: Job[]; co
   const rows = serviceTotals(results);
   const sum = rows.reduce((s, r) => ({ count: s.count + r.count, revenue: s.revenue + r.revenue, margin: s.margin + r.margin, net: s.net + r.net }), { count: 0, revenue: 0, margin: 0, net: 0 });
   const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "—");
+  // Por cliente (Bradesco, Agência Madalena…): tocar num cliente filtra a lista serviço a serviço
+  const [clientFilter, setClientFilter] = useState<string | null>(null);
+  const byClient = [
+    ...results
+      .reduce((map, r) => {
+        const key = r.job.clientId ?? "none";
+        const row = map.get(key) ?? { key, label: props.clientOf(r.job), count: 0, revenue: 0, net: 0 };
+        row.count += 1;
+        row.revenue += r.job.price;
+        row.net += r.net;
+        return map.set(key, row);
+      }, new Map<string, { key: string; label: string; count: number; revenue: number; net: number }>())
+      .values(),
+  ].sort((a, b) => b.revenue - a.revenue);
+  const shown = clientFilter ? results.filter((r) => (r.job.clientId ?? "none") === clientFilter) : results;
 
   return (
     <>
@@ -658,10 +673,35 @@ function ServiceView(props: { months: string[]; single: boolean; jobs: Job[]; co
         )}
       </Section>
 
-      {results.length > 0 && (
-        <Section title="Serviço a serviço" className="mt-10">
+      {byClient.length > 0 && (
+        <Section title="Por cliente" className="mt-10">
           <List striped>
-            {results.map((r) => (
+            {byClient.map((c) => (
+              <Row
+                key={c.key}
+                onClick={() => setClientFilter(clientFilter === c.key ? null : c.key)}
+                title={c.label}
+                subtitle={`${c.count} serviço(s) · receita ${brl.format(c.revenue)}${clientFilter === c.key ? " · filtrando a lista abaixo" : ""}`}
+                trailing={
+                  <span className="flex flex-col items-end gap-1">
+                    <span className={`num font-medium ${c.net < 0 ? "text-danger" : ""}`}>{brl.format(c.net)}</span>
+                    <Badge tone={clientFilter === c.key ? "good" : c.net < 0 ? "bad" : "neutral"}>líquida {pct(c.net, c.revenue)}</Badge>
+                  </span>
+                }
+              />
+            ))}
+          </List>
+        </Section>
+      )}
+
+      {results.length > 0 && (
+        <Section
+          title={clientFilter ? `Serviço a serviço · ${byClient.find((c) => c.key === clientFilter)?.label ?? ""}` : "Serviço a serviço"}
+          action={clientFilter ? <Button variant="ghost" onClick={() => setClientFilter(null)}>Ver todos</Button> : undefined}
+          className="mt-10"
+        >
+          <List striped>
+            {shown.map((r) => (
               <Row
                 key={r.job.id}
                 onClick={() => props.onJob(r.job.id)}

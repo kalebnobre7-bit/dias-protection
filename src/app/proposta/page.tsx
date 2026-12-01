@@ -13,7 +13,7 @@ import { getBrowserClient } from "@/lib/supabase";
 
 // Resposta da função proposal_share (colunas vazias chegam como null)
 type Raw = Record<string, unknown>;
-type Share = { proposal: Proposal; categories: Record<string, string> | null; client: DocClient | null; language: DocLang; team: DocAgent[]; fleet: DocVehicle[]; company: DocCompany };
+type Share = { proposal: Proposal; categories: Record<string, string> | null; client: DocClient | null; language: DocLang; team: DocAgent[]; fleet: DocVehicle[]; company: DocCompany; dailyHours: number };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -132,7 +132,7 @@ function parse(data: Raw): Share {
   const categories = data.categories ? (obj(data.categories) as Record<string, string>) : null;
   // Sem e-mail, telefone nem representantes: o link não expõe contato do cliente
   const client: DocClient | null = c ? { name: str(c.name), company: str(c.company), email: "", phone: "", representatives: [] } : null;
-  return { proposal, categories, client, language: c?.language === "en" ? "en" : "pt", team, fleet, company };
+  return { proposal, categories, client, language: c?.language === "en" ? "en" : "pt", team, fleet, company, dailyHours: num(data.dailyHours) || DEFAULT_SETTINGS.costs.dailyHours };
 }
 
 // Página aberta pelo cliente a partir do link gerado na proposta (?t=código). Rota estática: os dados
@@ -286,6 +286,7 @@ export default function ProposalLinkPage() {
         lang={lang}
         closed={false}
         acceptance={acceptance}
+        dailyHours={share.dailyHours}
       />
     </DocShell>
   );
